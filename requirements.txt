@@ -1,0 +1,14 @@
+# Interfaces Python para o OpenDSS
+py-dss-interface==2.3.0
+opendssdirect.py==0.9.4
+dss-python==0.15.7
+altdss==0.2.4
+
+# Análise de dados e gráficos
+numpy>=2.0
+pandas>=2.2
+matplotlib>=3.9
+
+# Jupyter e widgets interativos (seção 7 do notebook)
+ipykernel>=6.29
+ipywidgets>=8.1
