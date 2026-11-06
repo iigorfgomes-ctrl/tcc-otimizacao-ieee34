@@ -6,7 +6,8 @@ Trabalho de Conclusão de Curso: estudo da inserção de geração distribuída 
 
 ```
 .
-├── ieee34_demo.ipynb   # notebook principal (OpenDSS + Python, simulador de GD)
+├── ieee34_demo.ipynb   # notebook principal (OpenDSS + Python, simulador de GD, metaheurísticas)
+├── resultados_metaheuristicas/   # resultados salvos pela seção 8 (criada ao executar)
 ├── artigos/            # referências bibliográficas
 ├── requirements.txt
 └── README.md
@@ -31,6 +32,7 @@ Seções:
 5. Comparação de desempenho entre as bibliotecas
 6. Gráficos: topologia, perfil de tensão × distância, mapa da rede, perdas por linha
 7. **Simulador interativo de GD** (ipywidgets): até 2 geradores, varredura de potência (capacidade de hospedagem), busca do melhor local e perfil diário de 24 h
+8. **Alocação ótima de GD com metaheurísticas**: local e potência de 2 GDs (fp unitário) para minimizar perdas, com restrições de tensão, penetração e carregamento; comparação de PSO, GA, DE, GWO, WOA, ABC, CSA e TLBO com a busca aleatória (30 execuções × 3000 avaliações), ótimo de referência por busca exaustiva nas barras, gráficos de convergência, dispersão e taxa de sucesso
 
 ## Como executar
 
@@ -55,7 +57,7 @@ pip install -r requirements.txt
 
 ### 3. Notebook
 
-Abra `ieee34_demo.ipynb` no VS Code ou no Jupyter e execute as células em ordem. A seção 7 depende de variáveis criadas nas seções 1.1, 4 e 6.1.
+Abra `ieee34_demo.ipynb` no VS Code ou no Jupyter e execute as células em ordem. A seção 7 depende de variáveis criadas nas seções 1.1, 4 e 6.1. A seção 8 depende das seções 1, 4 e 6.1 (não depende da 7); o experimento completo leva cerca de 15 a 30 min na primeira vez e depois é carregado de `resultados_metaheuristicas/` (use `RAPIDO = True` para um teste curto ou `RECALCULAR = True` para refazer).
 
 ## Próximos passos
 
