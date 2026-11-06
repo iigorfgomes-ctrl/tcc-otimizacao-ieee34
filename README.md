@@ -2,6 +2,18 @@
 
 Trabalho de Conclusão de Curso: estudo da inserção de geração distribuída (GD) em redes de distribuição, usando o **OpenDSS** controlado por Python e, como próximo passo, técnicas de **otimização** (clássica e metaheurística) para escolher local e potência da GD.
 
+## 📄 Texto do TCC (para o orientador)
+
+| O quê | Onde |
+|---|---|
+| **PDF compilado (versão mais recente)** | [`latex/TCC_FINAL_CCEE.pdf`](latex/TCC_FINAL_CCEE.pdf) |
+| Arquivo principal LaTeX | [`latex/TCC_FINAL_CCEE.tex`](latex/TCC_FINAL_CCEE.tex) |
+| Capítulos | [`latex/capitulo1.tex`](latex/capitulo1.tex) … [`latex/capitulo7.tex`](latex/capitulo7.tex) |
+| Referências bibliográficas | [`latex/Auxiliares/ref-TCC.bib`](latex/Auxiliares/ref-TCC.bib) |
+| Pasta completa do texto | [`latex/`](latex/) |
+
+O PDF abre direto no navegador pelo GitHub. Para ver o que mudou entre versões, use o [histórico de commits da pasta `latex/`](../../commits/main/latex).
+
 ## Conteúdo
 
 ```
