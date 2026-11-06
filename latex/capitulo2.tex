@@ -1,0 +1,92 @@
+\chapter{Revisão Bibliográfica}
+\label{cap:revisao}
+
+A transição das redes de distribuição de uma condição passiva, com fluxo unidirecional da subestação para as cargas, para uma condição ativa, com múltiplas fontes de pequeno porte conectadas ao longo dos alimentadores, tem mobilizado uma literatura extensa e multidisciplinar. Neste capítulo, essa literatura é organizada em cinco eixos temáticos, que vão dos impactos técnicos da \ac{GD} às formas de agregação e coordenação desses recursos. Em vez de descrever os trabalhos individualmente, buscou-se identificar as convergências, as divergências metodológicas e as lacunas que motivam o presente estudo, sintetizadas na Seção~\ref{sec:rev-sintese}.
+
+% =====================================================================
+\section{Impactos Técnicos da Geração Distribuída e Capacidade de Hospedagem}
+\label{sec:rev-impactos}
+
+A expansão da \ac{GD} no Brasil é expressiva: a micro e minigeração distribuída superou 25\unid{GW} de potência instalada no início de 2024, dos quais cerca de 7,4\unid{GW} foram conectados apenas em 2023 \cite{ANEEL:MMGD2023}, com a fonte fotovoltaica respondendo pela quase totalidade desse montante \cite{Felber:2024}. Esse crescimento foi consolidado pelo marco legal da micro e minigeração distribuída \cite{Brasil:Lei14300}, que, ao mesmo tempo, transferiu às distribuidoras a responsabilidade de avaliar, conexão a conexão, se a rede comporta a nova injeção de potência. O desafio, portanto, deixa de ser apenas incentivar a geração local e passa a ser integrá-la sem comprometer a qualidade do fornecimento.
+
+Há consenso na literatura de que os efeitos da \ac{GD} sobre a rede são ambivalentes e dependem do ponto de conexão, da potência injetada e da coincidência entre geração e demanda \cite{Qamar:2023}. Em níveis moderados de penetração e próxima às cargas, a \ac{GD} reduz o fluxo nos ramos a montante, diminuindo as perdas e elevando as tensões em alimentadores com queda de tensão acentuada. À medida que a penetração cresce, contudo, surgem efeitos adversos: elevação de tensão acima dos limites regulatórios, fluxo reverso na subestação, sobrecarga de condutores e transformadores, interferência com a coordenação da proteção e aumento da distorção harmônica \cite{Qamar:2023,Felber:2024}. Entre esses efeitos, a sobretensão é apontada como a principal restrição técnica associada à geração fotovoltaica \cite{Felber:2024}, o que justifica a centralidade dos limites de tensão estabelecidos pelo Módulo~8 do \ac{PRODIST} \cite{ANEEL:PRODIST8} e dos requisitos de interconexão da norma IEEE 1547 \cite{IEEE:1547-2018} nos estudos de integração.
+
+Essa ambivalência foi formalizada no conceito de capacidade de hospedagem (\textit{hosting capacity}), definida como a máxima potência de \ac{GD} que pode ser conectada a uma rede sem que nenhum índice de desempenho ultrapasse seu limite aceitável \cite{Qamar:2023}. A revisão de \citeonline{Qamar:2023} organiza o tema em definições, índices de desempenho, metodologias de determinação e técnicas de ampliação, e mostra que a capacidade de hospedagem não é uma propriedade única do alimentador, mas depende do critério limitante considerado (sobretensão, subtensão, harmônicos, sobrecarga de equipamentos ou falha da proteção). Os resultados de \citeonline{Felber:2024}, discutidos a seguir, evidenciam ainda a influência da localização das unidades, aspecto central para o presente trabalho: a mesma potência total pode ser tecnicamente aceitável ou inaceitável conforme sua distribuição espacial ao longo da rede, o que converte o problema de integração em um problema de alocação.
+
+% =====================================================================
+\section{Modelagem de Redes de Distribuição e Simulação no OpenDSS}
+\label{sec:rev-modelagem}
+
+A maior parte das metodologias de avaliação de impactos da \ac{GD} é validada em alimentadores de teste padronizados, como os propostos pelo \ac{IEEE} \cite{Kersting:1991}. Esses alimentadores têm o mérito de permitir a comparação direta entre métodos e a reprodutibilidade dos resultados, mas, por construção, não representam a diversidade e a constante evolução das redes reais. \citeonline{Felber:2024} argumentam que cada alimentador é único e mutável e que estudos quantitativos locais exigem modelos específicos e atualizados. Para suprir essa necessidade no contexto brasileiro, \citeonline{Felber:2024} propõem uma metodologia de extração e tratamento de dados da \ac{BDGD}, base pública mantida pelas distribuidoras segundo padrões da \ac{ANEEL}, para gerar automaticamente modelos de alimentadores reais no \ac{OpenDSS}.
+
+Os estudos de caso apresentados por \citeonline{Felber:2024}, em alimentadores reais da CEMIG (Santa Rita do Sapucaí, MG) e da Neoenergia COELBA (Remanso, BA), evidenciam dois aspectos relevantes para este trabalho. Primeiro, a máxima potência de \ac{GD} admissível variou de forma expressiva entre regiões do mesmo alimentador (por exemplo, 1000\kW{} em uma região contra 240\kW{} em outra, no alimentador SRS09), confirmando que a localização é determinante. Segundo, no alimentador de Remanso coexistiam barras abaixo de 0,89\unid{pu} e barras próximas a 1,05\unid{pu}, em razão de ajustes de \textit{tap} realizados para compensar quedas de tensão; ou seja, alimentadores rurais longos podem apresentar simultaneamente subtensão e risco de sobretensão, situação análoga à do alimentador IEEE 34 barras empregado neste estudo. Os próprios autores apontam a otimização da localização e do dimensionamento da \ac{GD} como desdobramento natural de sua metodologia \cite{Felber:2024}.
+
+A escolha do \ac{OpenDSS} como ferramenta é recorrente nesses trabalhos por se tratar de um simulador aberto, desenvolvido pelo \ac{EPRI}, com modelagem polifásica detalhada e capacidade de simulação em regime permanente, quase estática e no domínio da frequência \cite{Dugan:2020}. Sua disponibilização como biblioteca dinâmica, acessível por interfaces como a \textit{py-dss-interface} \cite{Radatz:pydssinterface}, permite acoplar o simulador a rotinas de otimização escritas em linguagens de propósito geral, o que constitui a base da implementação descrita no Capítulo~\ref{cap:metodologia}.
+
+% =====================================================================
+\section{Fluxo de Potência Ótimo em Redes de Distribuição}
+\label{sec:rev-opf}
+
+Uma segunda vertente trata a integração de recursos distribuídos como um problema de \ac{OPF}, no qual as equações de fluxo de potência são incluídas explicitamente como restrições de um problema de programação matemática. Em sua forma exata, o \ac{OPF} em corrente alternada é não convexo e, em geral, NP-difícil \cite{Low:2014}: não se conhece algoritmo que o resolva em tempo polinomial no tamanho da rede, de modo que o esforço de cálculo no pior caso cresce de forma exponencial, e solucionadores locais não garantem otimalidade global \cite{Panagi:2026}. Para redes radiais, as equações de fluxo nos ramos (\textit{DistFlow}) introduzidas por \citeonline{Baran:1989} deram origem a relaxações convexas, notadamente a formulação por \ac{SOCP}. \citeonline{Farivar:2013}, trabalho seminal sobre o tema, demonstraram que a relaxação é exata, isto é, que seu ótimo coincide com o do problema original, sob condições suficientes: rede radial, função de custo convexa e crescente e ausência de limites que tornem ativas as restrições de injeção de potência \cite{Farivar:2013,Low:2014}. Essas condições, entretanto, nem sempre se verificam em redes com elevada injeção reversa de potência, e a solução relaxada pode não ser fisicamente realizável.
+
+Mais recentemente, abordagens assistidas por aprendizado de máquina buscam reduzir o custo computacional do \ac{OPF}. Em contraste com as propostas que tentam aprender o mapeamento completo entre a demanda e o ponto ótimo, \citeonline{Panagi:2026} substituem apenas a relação não linear entre injeções de potência e tensões nodais por uma rede neural com uma camada oculta de ativação ReLU, codificada de forma exata como restrições lineares inteiras mistas (método \textit{Big-M}). Em uma rede de baixa tensão real com geração fotovoltaica, veículos elétricos e bombas de calor, o método atingiu desvios máximos inferiores a 1\Volt{} na validação por fluxo de potência posterior e tempos de solução competitivos com a formulação \ac{SOCP}. Os autores ressaltam, contudo, duas limitações: a otimalidade global obtida refere-se ao problema com o substituto, e não ao \ac{OPF} original, e o carregamento de linhas e transformadores ainda não é representado \cite{Panagi:2026}.
+
+Essa vertente evidencia um compromisso recorrente: formulações de programação matemática oferecem garantias de otimalidade, mas à custa de aproximações do modelo físico ou de esforço significativo de reformulação, e dependem de modelos de rede compatíveis com o solucionador. Quando o objetivo é preservar integralmente o modelo do simulador, incluindo reguladores com controle discreto, cargas dependentes da tensão e elementos polifásicos desequilibrados, a avaliação por simulação associada a métodos de busca sem derivadas surge como alternativa natural aos problemas não convexos, com variáveis discretas e controles que não se deixam relaxar sem perda de fidelidade.
+
+% =====================================================================
+\section{Métodos Analíticos e Metaheurísticos para Alocação e Despacho de Recursos Distribuídos}
+\label{sec:rev-metaheuristicas}
+
+Os primeiros métodos sistemáticos de alocação de \ac{GD} para redução de perdas foram analíticos. \citeonline{Acharya:2006}, trabalho de referência na área, derivaram, a partir da fórmula exata de perdas, uma expressão para a potência ótima de uma unidade em cada barra; essa formulação é retomada na Seção~\ref{subsec:ft-perdas} por sustentar a interpretação física dos resultados. Esses métodos são computacionalmente leves e fornecem percepção física valiosa, mas assumem, em geral, uma única unidade, redes equilibradas e ausência de restrições operativas e de dispositivos de controle, hipóteses que não se aplicam a alimentadores desequilibrados com reguladores de tensão, como o IEEE 34 barras.
+
+As metaheurísticas populacionais ocupam essa lacuna por tratarem o fluxo de potência como uma ``caixa-preta'': requerem apenas a avaliação da função objetivo, acomodam variáveis discretas e contínuas e admitem qualquer modelo de rede disponível no simulador. Essa flexibilidade é ilustrada por \citeonline{GrisalesNorena:2026}, que propõem uma metodologia em dois estágios para o despacho diário de sistemas de armazenamento por baterias em redes ativas: um \ac{PSO} paralelo define as potências ativa e reativa horárias, e um fluxo de potência multiperíodo por aproximações sucessivas verifica as restrições de tensão, carregamento, capacidade do conversor e estado de carga, com um modelo de degradação não diferenciável incluído no custo. Nos sistemas de 33, 69 e 136 barras, o \ac{PSO} paralelo obteve os menores custos de operação e baixa variabilidade (desvio-padrão de 0,0239\,\% no sistema de 33 barras) frente a algoritmos como \ac{GA}, \ac{GWO} e Jaya adaptativo \cite{GrisalesNorena:2026}.
+
+No contexto específico da alocação de \ac{GD} em redes desequilibradas, \citeonline{Pham:2022} combinam uma metaheurística proposta (uma versão melhorada do \textit{slime mould algorithm}) a uma co-simulação MATLAB--\ac{OpenDSS} para posicionar e dimensionar unidades fotovoltaicas no alimentador IEEE 123 barras, comparando-a a outros seis algoritmos quanto às perdas e ao desvio de tensão. A comparação, contudo, é feita apenas entre os algoritmos testados.
+
+Dois aspectos metodológicos dos estudos acima merecem destaque, pois orientam a presente proposta. O primeiro é a comparação de vários algoritmos sob as mesmas condições, acompanhada de testes estatísticos não paramétricos (Wilcoxon com correção de Holm), em linha com as recomendações de \citeonline{Derrac:2011} para a comparação de algoritmos estocásticos. O segundo é a constatação implícita de que não existe um algoritmo universalmente superior, o que é coerente com o teorema \textit{No Free Lunch} \cite{Wolpert:1997}: o desempenho médio de qualquer par de algoritmos é idêntico quando considerado sobre todos os problemas possíveis, de modo que a superioridade só pode ser estabelecida empiricamente para uma classe específica de problemas. Observa-se, contudo, que comparações dessa natureza costumam aferir os algoritmos apenas entre si, sem uma referência independente que indique a distância de cada solução ao ótimo do problema.
+
+% =====================================================================
+\section{Usinas Virtuais como Tendência de Agregação de Recursos Distribuídos}
+\label{sec:rev-vpp}
+
+Uma tendência que amplia o horizonte dos estudos de alocação é a agregação de recursos distribuídos em usinas virtuais (\ac{VPP}). Uma \ac{VPP} reúne unidades de geração, armazenamento e cargas controláveis geograficamente dispersas e as apresenta ao sistema e ao mercado como uma única entidade despachável \cite{VenegasZarama:2022}. A revisão de \citeonline{VenegasZarama:2022} acompanha a evolução do conceito e distingue a \ac{VPP} comercial, voltada à participação no mercado, da \ac{VPP} técnica, que considera as restrições da rede de distribuição na qual os recursos estão conectados. \citeonline{NafkhaTayari:2022} classificam as estratégias de controle em centralizadas, hierárquicas ou distribuídas e mostram que os problemas de otimização associados, de natureza estocástica, robusta ou inteira mista, são frequentemente resolvidos por metaheurísticas como o \ac{PSO} e o \ac{GA}. \citeonline{Xie:2025}, por sua vez, enfatizam o papel das \ac{VPP} na resiliência de sistemas com crescente participação de recursos conectados por inversores e apontam a coordenação baseada em sistemas multiagentes como caminho para a escalabilidade.
+
+Embora a operação de \ac{VPP} esteja fora do escopo deste trabalho, essa literatura reforça sua relevância por dois motivos. Primeiro, a capacidade de uma \ac{VPP} técnica de prestar serviços sem violar limites da rede depende diretamente da localização dos recursos agregados, que é precisamente a variável de decisão aqui estudada. Segundo, a ampla adoção de metaheurísticas nesse contexto \cite{NafkhaTayari:2022} aumenta a importância de avaliar criteriosamente seu desempenho em problemas de rede bem caracterizados.
+
+% =====================================================================
+\section{Síntese e Lacunas Identificadas}
+\label{sec:rev-sintese}
+
+A Tab.~\ref{tab:sintese-revisao} sintetiza as abordagens discutidas, suas ferramentas e limitações. Dessa análise emergem três constatações. A primeira é que a localização da \ac{GD} é determinante para seus impactos, tanto em alimentadores de teste quanto em redes reais \cite{Qamar:2023,Felber:2024}. A segunda é que as formulações de programação matemática, embora ofereçam garantias de otimalidade, dependem de aproximações ou reformulações do modelo físico \cite{Farivar:2013,Panagi:2026}, ao passo que a avaliação por simulação preserva o modelo completo do simulador. A terceira é que, nas comparações entre metaheurísticas, raramente se dispõe de um ótimo de referência independente, e aspectos de implementação que afetam a validade da comparação, como o estado dos reguladores entre avaliações sucessivas e o uso de orçamentos de avaliação equivalentes, recebem pouca atenção.
+
+\begin{table}[htb]
+	\IBGEtab{%
+		\caption{Síntese das abordagens identificadas na revisão bibliográfica.}%
+		\label{tab:sintese-revisao}
+	}{%
+		\footnotesize
+		\begin{tabular}{>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{2.8cm}>{\raggedright\arraybackslash}p{4.4cm}}
+			\toprule
+			\textbf{Abordagem} & \textbf{Referências} & \textbf{Ferramenta} & \textbf{Limitação principal} \\
+			\midrule
+			Capacidade de hospedagem determinística & \citeonline{Qamar:2023}; \citeonline{Felber:2024} & OpenDSS, dados da BDGD & Localização definida a priori, sem otimização \\
+			\midrule
+			Alocação analítica & \citeonline{Acharya:2006} & Fórmula exata de perdas & Rede equilibrada, sem restrições nem controles \\
+			\midrule
+			Metaheurística + OpenDSS & \citeonline{Pham:2022} & Co-simulação MATLAB--OpenDSS, \textit{slime mould} melhorado & Comparação apenas relativa entre algoritmos \\
+			\midrule
+			\ac{OPF} relaxado (\ac{SOCP}) & \citeonline{Baran:1989}; \citeonline{Farivar:2013} & Solucionadores convexos & Exatidão condicionada (rede radial, custo convexo); modelo simplificado \\
+			\midrule
+			\ac{OPF} com substituto neural & \citeonline{Panagi:2026} & MILP (\textit{Big-M}) & Sem limites de carregamento; ótimo do substituto \\
+			\midrule
+			Metaheurística + fluxo de potência (armazenamento) & \citeonline{GrisalesNorena:2026} & PSO paralelo, aproximações sucessivas & Comparação apenas relativa entre algoritmos \\
+			\midrule
+			Agregação em \ac{VPP} & \citeonline{VenegasZarama:2022}; \citeonline{NafkhaTayari:2022}; \citeonline{Xie:2025} & Diversas & Foco em mercado e controle, não em localização \\
+			\bottomrule
+		\end{tabular}%
+	}{%
+		\fonte{Elaborado pelo autor.}%
+	}
+\end{table}
+
+Diante dessas lacunas, o presente trabalho propõe-se a comparar oito metaheurísticas na alocação de \ac{GD} em um alimentador desequilibrado e com reguladores de tensão, utilizando o modelo completo do \ac{OpenDSS}, um avaliador determinístico, orçamento idêntico de avaliações e, sobretudo, um ótimo de referência obtido por enumeração, que permite medir não apenas qual algoritmo é melhor, mas quão próximo cada um chega da melhor solução conhecida.

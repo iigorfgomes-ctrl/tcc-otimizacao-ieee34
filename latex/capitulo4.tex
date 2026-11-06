@@ -1,0 +1,339 @@
+\chapter{Metodologia}
+\label{cap:metodologia}
+
+Este capítulo descreve o procedimento adotado para atingir os objetivos estabelecidos no Capítulo~\ref{cap:objetivos}. A metodologia foi organizada em quatro etapas sequenciais e interdependentes, ilustradas na Fig.~\ref{fig:fluxo-metodologico}: (i) pesquisa bibliográfica; (ii) caracterização dos modelos da rede, das cargas e da \ac{GD}; (iii) simulação computacional, que compreende a implementação do avaliador da função objetivo, das metaheurísticas e do ótimo de referência; e (iv) análise e validação dos resultados.
+
+\begin{figure}[htb]
+	\caption{\label{fig:fluxo-metodologico}Fluxograma das etapas metodológicas do trabalho.}
+	\begin{center}
+		\begin{tikzpicture}[
+			node distance=5mm and 8mm,
+			etapa/.style={rectangle, rounded corners, draw, thick, fill=gray!10,
+				text width=36mm, minimum height=11mm, align=center, font=\small},
+			sub/.style={rectangle, draw, text width=58mm, minimum height=8mm,
+				align=left, font=\footnotesize},
+			seta/.style={-{Stealth[length=2.5mm]}, thick}]
+			\node[etapa] (e1) {1. Pesquisa\\bibliográfica};
+			\node[etapa, below=of e1] (e2) {2. Caracterização\\dos modelos};
+			\node[etapa, below=of e2] (e3) {3. Simulação\\computacional};
+			\node[etapa, below=of e3] (e4) {4. Análise e\\validação};
+			\node[sub, right=of e1] (s1) {Artigos, livros, normas (PRODIST, IEEE 1547) e documentação do OpenDSS};
+			\node[sub, right=of e2] (s2) {IEEE 34 barras; modelos de carga; GD trifásica PQ com $\mathrm{fp}=1$; reguladores; caso base};
+			\node[sub, right=of e3] (s3) {Avaliador Python/py-dss-interface; função objetivo penalizada; 8 metaheurísticas + busca aleatória; ótimo de referência};
+			\node[sub, right=of e4] (s4) {Estatísticas em 30 execuções; taxa de sucesso; convergência; factibilidade técnica};
+			\draw[seta] (e1) -- (e2);
+			\draw[seta] (e2) -- (e3);
+			\draw[seta] (e3) -- (e4);
+			\foreach \i in {1,2,3,4} {\draw[dashed] (e\i) -- (s\i);}
+		\end{tikzpicture}
+	\end{center}
+	\legend{Fonte: elaborado pelo autor.}
+\end{figure}
+
+% =====================================================================
+\section{Pesquisa Científica e Bibliográfica}
+\label{sec:met-pesquisa}
+
+A primeira etapa consistiu em uma revisão bibliográfica de caráter exploratório, conduzida nas bases IEEE Xplore, ScienceDirect, MDPI, SpringerLink e arXiv, além de livros-texto clássicos de sistemas de distribuição \cite{Kersting:2017,Monticelli:1983}, de documentos regulatórios \cite{ANEEL:PRODIST8,Brasil:Lei14300} e de normas técnicas \cite{IEEE:1547-2018}. Foram empregadas combinações dos descritores \textit{distributed generation allocation}, \textit{hosting capacity}, \textit{optimal power flow}, \textit{metaheuristics}, \textit{OpenDSS} e \textit{virtual power plants}, priorizando-se publicações dos últimos cinco anos. Foram mantidas, por serem referências seminais da área, apenas as fontes anteriores que definem o alimentador de teste \cite{Kersting:1991}, as equações de fluxo e sua relaxação \cite{Baran:1989,Farivar:2013}, a fórmula de perdas \cite{Acharya:2006}, os algoritmos originais comparados e as bases estatísticas da comparação \cite{Derrac:2011,Wolpert:1997}, além de livros-texto e normas.
+
+O material selecionado foi organizado em cinco eixos temáticos, que estruturam o Capítulo~\ref{cap:revisao}: (i) impactos técnicos da \ac{GD} e capacidade de hospedagem; (ii) modelagem de redes reais a partir de dados abertos e simulação no \ac{OpenDSS}; (iii) formulações de fluxo de potência ótimo e suas relaxações; (iv) metaheurísticas aplicadas ao planejamento e à operação de recursos distribuídos; e (v) agregação de recursos energéticos distribuídos em usinas virtuais. A partir dessa síntese, foram definidos o caso de estudo, o modelo de \ac{GD}, as restrições técnicas e o conjunto de algoritmos comparados.
+
+% =====================================================================
+\section{Caracterização dos Modelos Elétricos}
+\label{sec:met-modelos}
+
+Por se tratar de um trabalho essencialmente computacional, a etapa de ensaios foi substituída pela caracterização dos modelos de rede, de carga e de geração empregados nas simulações. O objetivo desta etapa foi garantir que cada elemento estivesse representado de forma coerente com a literatura e com a documentação do simulador \cite{Dugan:2020}, bem como estabelecer o caso base com o qual as soluções otimizadas são comparadas.
+
+\subsection{Alimentador de teste IEEE 34 barras}
+\label{subsec:met-ieee34}
+
+Foi adotado o alimentador de teste IEEE 34 barras \cite{Kersting:1991}, na versão \texttt{ieee34Mod1.dss} distribuída com o \ac{OpenDSS}. Trata-se de um alimentador rural real, longo e com carregamento leve, que apresenta quedas de tensão acentuadas e, por esse motivo, conta com dois bancos de reguladores de tensão em série. Essas características o tornam um caso de teste exigente para estudos de alocação de \ac{GD}, pois o efeito da injeção de potência sobre as perdas e sobre o perfil de tensão depende fortemente da posição ao longo do tronco. As principais características do modelo estão resumidas na Tab.~\ref{tab:ieee34}, e a topologia da rede é apresentada na Fig.~\ref{fig:ieee34-mapa}.
+
+\begin{table}[htb]
+	\IBGEtab{%
+		\caption{Principais características do alimentador IEEE 34 barras modelado no OpenDSS.}%
+		\label{tab:ieee34}
+	}{%
+		\begin{tabular}{p{6.5cm}p{7.5cm}}
+			\toprule
+			\textbf{Característica} & \textbf{Valor / descrição} \\
+			\midrule
+			Tensão nominal & 24,9\kV{} (tronco); 4,16\kV{} (ramal após o XFM1) \\
+			Subestação & Transformador SubXF, 69/24,9\kV{} \\
+			Linhas & 32 segmentos, trifásicos e monofásicos \\
+			Transformadores & 8 (SubXF, XFM1 de 500\unid{kVA} e 6 unidades monofásicas de regulação) \\
+			Reguladores de tensão & 2 bancos trifásicos (814--814r e 852--852r), com 6 controles \textit{RegControl} \\
+			Bancos de capacitores & 300\unid{kvar} (barra 844) e 450\unid{kvar} (barra 848) \\
+			Demanda ativa nominal total & $P\sub{carga} = 1769$\kW{} \\
+			Barras trifásicas candidatas à GD & 28 \\
+			\bottomrule
+		\end{tabular}%
+	}{%
+		\fonte{Elaborado pelo autor a partir de \citeonline{Kersting:1991} e do arquivo \texttt{ieee34Mod1.dss}.}%
+	}
+\end{table}
+
+\begin{figure}[htb]
+	\caption{\label{fig:ieee34-mapa}Mapa do alimentador IEEE 34 barras, com a menor tensão em cada barra receptora no caso base.}
+	\begin{center}
+		\includegraphics[width=1\linewidth]{./Figuras/ieee34-mapa-rede.png}
+	\end{center}
+	\legend{Fonte: elaborado pelo autor com o \ac{OpenDSS} e o \texttt{py-dss-interface}.}
+\end{figure}
+
+\subsection{Modelos de carga}
+\label{subsec:met-cargas}
+
+As cargas do alimentador são representadas no \ac{OpenDSS} por modelos dependentes da tensão, identificados pelo parâmetro \texttt{model}, conforme a Tab.~\ref{tab:modelos-carga}. As cargas distribuídas ao longo dos trechos de linha são representadas, segundo a prática recomendada por \citeonline{Kersting:2017}, por duas cargas concentradas de mesma potência, conectadas nas extremidades do trecho. Os modelos originais do caso de teste foram preservados, de modo que a demanda efetivamente atendida varia com a tensão em cada solução avaliada. A formulação matemática desses modelos é apresentada na Seção~\ref{sec:ft-modelos-carga}.
+
+\begin{table}[htb]
+	\IBGEtab{%
+		\caption{Modelos de carga presentes no alimentador IEEE 34 barras.}%
+		\label{tab:modelos-carga}
+	}{%
+		\begin{tabular}{cp{5.2cm}p{6.8cm}}
+			\toprule
+			\textbf{\texttt{model}} & \textbf{Denominação} & \textbf{Comportamento com a tensão} \\
+			\midrule
+			1 & Potência constante (PQ) & $P$ e $Q$ independentes de $V$ \\
+			2 & Impedância constante (Z) & $P,Q \propto V^2$ \\
+			4 & Misto (\textit{nominal linear P, quadratic Q}) & $P \propto V$; $Q \propto V^2$ \\
+			5 & Corrente constante (I) & $P,Q \propto V$ \\
+			\bottomrule
+		\end{tabular}%
+	}{%
+		\fonte{Elaborado pelo autor a partir de \citeonline{Dugan:2020}.}%
+	}
+\end{table}
+
+\subsection{Modelo da geração distribuída}
+\label{subsec:met-gd}
+
+Cada unidade de \ac{GD} foi representada por um elemento \texttt{Generator} trifásico do \ac{OpenDSS}, conectado em estrela aos três nós de uma barra candidata, com o modelo de potência constante (\texttt{model=1}) e fator de potência unitário. Essa representação corresponde, em regime permanente, a uma fonte baseada em inversor operando no modo de injeção exclusiva de potência ativa, situação usual em sistemas fotovoltaicos conectados à rede de distribuição \cite{IEEE:1547-2018}. A tensão nominal de cada gerador é ajustada automaticamente à tensão de base da barra em que é conectado (24,9\kV{} ou 4,16\kV{}).
+
+O conjunto de barras candidatas, $\mathcal{B}$, foi definido como o de todas as barras que possuem as três fases, exceto a barra da fonte, o que resulta em $|\mathcal{B}| = 28$. Foram consideradas $N\sub{GD} = 2$ unidades, com potência individual entre 0 e $P\sub{carga}$, em passos de 1\kW{}.
+
+\subsection{Reguladores de tensão e caso base}
+\label{subsec:met-caso-base}
+
+Os reguladores de tensão foram mantidos em operação automática, com os parâmetros originais do caso de teste. O caso base, sem \ac{GD}, foi simulado em regime permanente (modo \textit{snapshot}) e apresentou perdas ativas de 273,51\kW{}, tensão mínima de 0,9231\unid{pu} e tensão máxima de 1,0500\unid{pu}. Verificou-se ainda que o transformador XFM1, de 500\unid{kVA}, opera com carregamento de 105\,\% no caso base. Esses resultados indicam que o caso base já viola o limite inferior de tensão adotado e o limite de carregamento, de modo que uma solução factível deve, necessariamente, aliviar o ramal do XFM1 e elevar o perfil de tensão no final do alimentador.
+
+% =====================================================================
+\section{Simulação Computacional}
+\label{sec:met-simulacao}
+
+\subsection{Ambiente computacional}
+\label{subsec:met-ambiente}
+
+As simulações foram realizadas com o \ac{OpenDSS} \cite{Dugan:2020}, controlado a partir da linguagem Python por meio da biblioteca \textit{py-dss-interface} \cite{Radatz:pydssinterface}, que acessa diretamente a \ac{DLL} do simulador. Essa abordagem dispensa a interface \ac{COM} e permite que a montagem do circuito, a alteração de parâmetros, a solução do fluxo de potência e a leitura de resultados sejam realizadas no mesmo processo, sem a escrita de arquivos intermediários. As versões dos componentes de software estão listadas na Tab.~\ref{tab:ambiente}.
+
+\begin{table}[htb]
+	\IBGEtab{%
+		\caption{Ambiente computacional utilizado nas simulações.}%
+		\label{tab:ambiente}
+	}{%
+		\begin{tabular}{p{5cm}p{8cm}}
+			\toprule
+			\textbf{Componente} & \textbf{Versão / função} \\
+			\midrule
+			Python & 3.14 \\
+			\textit{py-dss-interface} & 2.3.0 --- interface com o \ac{OpenDSS} \\
+			OpenDSSDirect.py / dss-python & 0.9.4 / 0.15.7 --- verificação cruzada dos resultados \\
+			NumPy / pandas & $\geq$ 2.0 / $\geq$ 2.2 --- cálculo vetorial e tabulação \\
+			Matplotlib & $\geq$ 3.9 --- gráficos \\
+			Jupyter + ipywidgets & ambiente de execução e simulador interativo \\
+			% PREENCHER: processador, memória e sistema operacional
+			\bottomrule
+		\end{tabular}%
+	}{%
+		\fonte{Elaborado pelo autor.}%
+	}
+\end{table}
+
+Como etapa preliminar de verificação, o caso base foi resolvido com três interfaces distintas (\textit{py-dss-interface}, OpenDSSDirect.py e dss-python), e foram comparados o número de barras e nós, as tensões nodais e as perdas totais, de modo a confirmar a consistência da modelagem antes da etapa de otimização.
+
+\subsection{Arquitetura do script de simulação}
+\label{subsec:met-arquitetura}
+
+O código foi estruturado em camadas, conforme a Fig.~\ref{fig:arquitetura}. Na camada superior, cada metaheurística opera exclusivamente sobre vetores normalizados $\vetor{x} \in [0,1]^D$, sem conhecimento do sistema elétrico. Esses vetores são convertidos em uma solução física (barras e potências) por uma função de decodificação e avaliados por uma função que interage com o \ac{OpenDSS}. Um objeto avaliador intermedeia todas as chamadas, contabilizando o orçamento de avaliações e registrando o histórico do melhor valor encontrado.
+
+\begin{figure}[htb]
+	\caption{\label{fig:arquitetura}Arquitetura do script de otimização e sua integração com o OpenDSS.}
+	\begin{center}
+		\begin{tikzpicture}[
+			node distance=4mm and 6mm,
+			bloco/.style={rectangle, draw, thick, rounded corners, fill=gray!8,
+				text width=44mm, minimum height=9mm, align=center, font=\footnotesize},
+			seta/.style={-{Stealth[length=2mm]}, thick},
+			rot/.style={font=\scriptsize, midway, right}]
+			\node[bloco] (alg) {Metaheurística\\(PSO, GA, DE, GWO, WOA, ABC, CSA, TLBO)};
+			\node[bloco, below=of alg] (av) {\texttt{Avaliador}\\orçamento, histórico, melhor solução};
+			\node[bloco, below=of av] (dec) {\texttt{decodificar}\\$\vetor{x} \mapsto (b_1, b_2, P_{\mathrm{GD},1}, P_{\mathrm{GD},2})$};
+			\node[bloco, below=of dec] (cache) {Cache de soluções\\(chave ordenada)};
+			\node[bloco, below=of cache] (aval) {\texttt{avaliar\_gd}\\edição das GDs, restauração dos \textit{taps}, cálculo de $f$};
+			\node[bloco, right=24mm of aval, text width=30mm, fill=gray!20] (dss) {\textit{py-dss-interface}\\$\updownarrow$\\OpenDSS (DLL)};
+			\draw[seta] (alg) -- node[rot]{$\vetor{X}$ (população)} (av);
+			\draw[seta] (av) -- (dec);
+			\draw[seta] (dec) -- (cache);
+			\draw[seta] (cache) -- node[rot]{solução inédita} (aval);
+			\draw[seta] ([yshift=2mm]aval.east) -- node[above, font=\scriptsize]{comandos} ([yshift=2mm]dss.west);
+			\draw[seta] ([yshift=-2mm]dss.west) -- node[below, font=\scriptsize]{$V$, perdas, $I$, $S$} ([yshift=-2mm]aval.east);
+			\draw[seta] (av.west) -- ++(-6mm,0) |- node[pos=0.25, left, font=\scriptsize]{$f(\vetor{X})$} (alg.west);
+		\end{tikzpicture}
+	\end{center}
+	\legend{Fonte: elaborado pelo autor.}
+\end{figure}
+
+A preparação do circuito é realizada uma única vez: o arquivo do alimentador é compilado, as $N\sub{GD}$ unidades de geração são criadas com potência nula e os \textit{taps} dos reguladores no caso base são armazenados. A partir daí, cada avaliação segue o procedimento sintetizado na Listagem~\ref{lst:avaliar}:
+
+\begin{enumerate}
+	\item as unidades de \ac{GD} são reposicionadas e redimensionadas por meio do comando \texttt{edit}, sem recompilação do circuito;
+	\item os \textit{taps} dos reguladores são restaurados aos valores do caso base;
+	\item o fluxo de potência é resolvido em modo \textit{snapshot}, com atuação dos controles dos reguladores;
+	\item são lidos o módulo das tensões em todos os nós, as perdas ativas totais, as correntes em todas as linhas e as potências aparentes em todos os terminais dos transformadores;
+	\item a função objetivo penalizada é calculada conforme a Seção~\ref{subsec:met-formulacao}.
+\end{enumerate}
+
+\begin{lstlisting}[language=Python, caption={Estrutura simplificada da função de avaliação.}, label={lst:avaliar}]
+def avaliar_gd(barras, kws):
+    for i, (b, kw) in enumerate(zip(barras, kws), 1):
+        dss.text(f"edit generator.GD{i} bus1={b}.1.2.3 "
+                 f"kv={KV[b]:.4f} kw={kw:.0f}")
+    for trafo, wdg, tap in TAPS_BASE:      # estado inicial fixo
+        dss.transformers.name = trafo
+        dss.transformers.wdg = wdg
+        dss.transformers.tap = tap
+    dss.solution.solve()
+    v = np.array(dss.circuit.buses_vmag_pu)
+    perdas = dss.circuit.losses[0] / 1000  # kW
+    carreg = carregamento_maximo()         # linhas e trafos
+    return penalizar(perdas, v, kws, carreg,
+                     dss.solution.converged)
+\end{lstlisting}
+
+A restauração dos \textit{taps} (passo 2) é essencial para a reprodutibilidade. Como o \ac{OpenDSS} preserva o estado dos reguladores entre soluções sucessivas, sem essa etapa o \textit{tap} resultante de uma avaliação se tornaria a condição inicial da avaliação seguinte, e uma mesma solução poderia apresentar perdas diferentes conforme a ordem em que fosse avaliada, o que introduziria ruído na função objetivo. Com a restauração, o resultado é equivalente ao da recompilação completa do circuito, porém com tempo de execução cerca de quatro vezes menor. A propriedade foi verificada por um teste de determinismo, no qual a mesma solução foi avaliada antes e depois de uma solução distinta, obtendo-se diferença de $9{,}6 \times 10^{-9}$\kW{} nas perdas, compatível com a tolerância de convergência do fluxo de potência.
+
+Adicionalmente, foi implementado um \textit{cache} de soluções: como a troca de índices entre as duas unidades de \ac{GD} produz a mesma rede, cada solução é representada por uma chave ordenada (barras e potências arredondadas a 1\kW{}), e soluções repetidas não são recalculadas. Ressalta-se que o \textit{cache} reduz apenas o tempo de processamento; cada consulta continua sendo contabilizada no orçamento de avaliações dos algoritmos, de forma a não favorecer métodos que revisitam soluções com maior frequência.
+
+\subsection{Formulação do problema de otimização}
+\label{subsec:met-formulacao}
+
+O problema consiste em determinar as barras $b_k \in \mathcal{B}$ e as potências $P_{\mathrm{GD},k}$, $k = 1, \ldots, N\sub{GD}$, que minimizam as perdas ativas do alimentador. As restrições técnicas são incorporadas à função objetivo por meio de penalidades externas, resultando na função
+\begin{equation}
+	\label{eq:fo-penalizada}
+	\begin{split}
+		f(\vetor{x}) = {} & P\sub{perdas}
+		+ \lambda_V \sum_{n \in \mathcal{N}} \nu_n
+		+ \lambda_P \max\!\left(0,\; \sum_{k=1}^{N\sub{GD}} P_{\mathrm{GD},k} - P\sub{carga}\right) \\
+		& + \lambda_C \max\!\left(0,\; c\sub{max} - 1\right)
+		+ \lambda\sub{NC}\, \delta\sub{NC},
+	\end{split}
+\end{equation}
+em que $\delta\sub{NC} \in \{0,1\}$ indica a não convergência do fluxo de potência e $\nu_n$ é a violação de tensão no nó $n$, dada por
+\begin{equation}
+	\label{eq:violacao-tensao}
+	\nu_n = \max\!\left(0,\; V\sub{min} - V_n\right) + \max\!\left(0,\; V_n - V\sub{max}\right).
+\end{equation}
+
+O carregamento máximo relativo dos ramos, $c\sub{max}$, considera as correntes de fase em todas as linhas e a potência aparente em todos os terminais dos transformadores:
+\begin{equation}
+	\label{eq:carregamento}
+	c\sub{max} = \max\left\{ \max_{\ell \in \mathcal{L}} \frac{I_\ell}{I_\ell^{\mathrm{nom}}} ,\; \max_{t \in \mathcal{T}} \frac{S_t}{S_t^{\mathrm{nom}}} \right\}.
+\end{equation}
+
+Os limites e pesos adotados encontram-se na Tab.~\ref{tab:restricoes}. O limite inferior de tensão de 0,95\unid{pu} é mais restritivo que a faixa adequada de 0,93 a 1,05\unid{pu} estabelecida pelo \ac{PRODIST} para tensões entre 1\kV{} e 69\kV{} \cite{ANEEL:PRODIST8}, o que confere margem de segurança às soluções. Ao limite superior foi acrescida uma tolerância numérica de $10^{-3}$\unid{pu}, uma vez que, no caso base, a tensão máxima já se encontra em 1,0500\unid{pu}. Os pesos $\lambda$ foram escolhidos com um único critério: uma solução que viola qualquer restrição nunca pode parecer melhor do que uma solução factível. Como as perdas do caso base são de 273,51\kW{}, cada penalidade foi dimensionada para que uma violação relevante custe mais do que isso. Por exemplo, com $\lambda_V = 10^4$, uma violação de apenas $0{,}01$\unid{pu} em um único nó já soma $100$\kW{} à função objetivo, e as violações de vários nós se acumulam. Do mesmo modo, $\lambda_C$ e $\lambda_P$ penalizam o excesso de carregamento e de penetração, e $\lambda_{\mathrm{NC}} = 10^5$ torna a não convergência a pior situação possível. Com isso, o algoritmo só é premiado por reduzir as perdas depois de respeitar os limites. Para soluções factíveis, todas as penalidades se anulam e $f$ coincide com as perdas ativas, em quilowatts.
+
+\begin{table}[htb]
+	\IBGEtab{%
+		\caption{Restrições técnicas e pesos de penalidade da função objetivo.}%
+		\label{tab:restricoes}
+	}{%
+		\begin{tabular}{p{4.2cm}p{6.3cm}p{3.2cm}}
+			\toprule
+			\textbf{Restrição} & \textbf{Limite} & \textbf{Peso} \\
+			\midrule
+			Tensão nodal & $0{,}95 \leq V_n \leq 1{,}051$\unid{pu}, $\forall n \in \mathcal{N}$ & $\lambda_V = 10^{4}$ \\
+			Penetração & $\sum_k P_{\mathrm{GD},k} \leq P\sub{carga} = 1769$\kW{} & $\lambda_P = 10$ \\
+			Carregamento & $I_\ell \leq I_\ell^{\mathrm{nom}}$ (\textit{normamps}); $S_t \leq S_t^{\mathrm{nom}}$ & $\lambda_C = 10^{3}$ \\
+			Convergência & fluxo de potência convergido & $\lambda\sub{NC} = 10^{5}$ \\
+			\bottomrule
+		\end{tabular}%
+	}{%
+		\fonte{Elaborado pelo autor.}%
+	}
+\end{table}
+
+\subsection{Codificação das soluções}
+\label{subsec:met-codificacao}
+
+Para que todos os algoritmos operem sobre o mesmo espaço de busca contínuo, cada solução é codificada em um vetor $\vetor{x} = (x_1, \ldots, x_D) \in [0,1]^D$, com $D = 2N\sub{GD} = 4$. As primeiras $N\sub{GD}$ componentes definem as barras e as demais, as potências:
+\begin{align}
+	b_k &= \mathcal{B}\!\left[\min\!\left(\left\lfloor |\mathcal{B}|\, x_k \right\rfloor,\; |\mathcal{B}| - 1\right)\right], \label{eq:decod-barra}\\
+	P_{\mathrm{GD},k} &= \operatorname{round}\!\left(P\sub{carga}\, x_{N\sub{GD}+k}\right), \qquad k = 1, \ldots, N\sub{GD}, \label{eq:decod-potencia}
+\end{align}
+em que $\mathcal{B}[i]$ denota a $i$-ésima barra candidata. Componentes que ultrapassam o intervalo $[0,1]$ após as operações de cada algoritmo são saturadas nos limites. A codificação torna o problema, em essência, inteiro-misto: a componente de localização é discreta, com 28 valores possíveis, e a de potência é discretizada em passos de 1\kW{}.
+
+\subsection{Algoritmos de otimização}
+\label{subsec:met-algoritmos}
+
+Foram implementadas oito metaheurísticas populacionais, cujos fundamentos são apresentados na Seção~\ref{sec:ft-metaheuristicas}: \ac{PSO} \cite{Kennedy:1995,Shi:1998}, \ac{GA} \cite{Holland:1975,Goldberg:1989}, \ac{DE} \cite{Storn:1997}, \ac{GWO} \cite{Mirjalili:2014}, \ac{WOA} \cite{Mirjalili:2016}, \ac{ABC} \cite{Karaboga:2007}, \ac{CSA} \cite{Yang:2009} e \ac{TLBO} \cite{Rao:2011}. A busca aleatória com amostragem uniforme foi incluída como referência mínima de desempenho: um algoritmo que não a supere de forma consistente não agrega valor ao problema. Os parâmetros adotados, apresentados na Tab.~\ref{tab:parametros}, correspondem a valores usuais da literatura, sem ajuste fino, de modo a avaliar o desempenho dos algoritmos em condições típicas de uso. Os algoritmos \ac{ABC}, \ac{CSA} e \ac{TLBO} utilizam 15 indivíduos porque realizam duas avaliações por indivíduo a cada iteração, o que iguala o número de avaliações por iteração ao dos demais métodos.
+
+\begin{table}[htb]
+	\IBGEtab{%
+		\caption{Parâmetros dos algoritmos de otimização.}%
+		\label{tab:parametros}
+	}{%
+		\begin{tabular}{lp{11cm}}
+			\toprule
+			\textbf{Algoritmo} & \textbf{Configuração} \\
+			\midrule
+			\ac{PSO} & 30 partículas; inércia $w$ decrescente de 0,9 a 0,4; $c_1 = c_2 = 2$; $v\sub{max} = 0{,}25$ \\
+			\ac{GA} & 30 indivíduos; seleção por torneio ($k = 3$); cruzamento BLX-0,3 \cite{Eshelman:1993} ($p_c = 0{,}9$); mutação gaussiana ($p_m = 1/D$, $\sigma = 0{,}1$); elitismo de 2 indivíduos \\
+			\ac{DE} & 30 indivíduos; estratégia \textit{rand/1/bin}; $F = 0{,}5$; $CR = 0{,}9$ \\
+			\ac{GWO} & 30 lobos; parâmetro $a$ decrescente de 2 a 0 \\
+			\ac{WOA} & 30 baleias; $b = 1$; parâmetro $a$ decrescente de 2 a 0 \\
+			\ac{ABC} & 15 fontes de alimento; $\mathit{limit} = 30$ \\
+			\ac{CSA} & 15 ninhos; $p_a = 0{,}25$; voo de Lévy com $\beta = 1{,}5$; escala do passo 0,1 \\
+			\ac{TLBO} & 15 alunos (sem parâmetros específicos) \\
+			Busca aleatória & lotes de 30 amostras uniformes em $[0,1]^D$ \\
+			\bottomrule
+		\end{tabular}%
+	}{%
+		\fonte{Elaborado pelo autor.}%
+	}
+\end{table}
+
+\subsection{Ótimo de referência}
+\label{subsec:met-referencia}
+
+Para medir a qualidade absoluta das soluções obtidas pelas metaheurísticas, foi construído um ótimo de referência por enumeração. Com $N\sub{GD} = 2$ e $|\mathcal{B}| = 28$, existem $\binom{28}{2} + 28 = 406$ pares de barras, admitindo-se as duas unidades na mesma barra. Para cada par, as duas potências foram otimizadas em duas fases: (i) varredura em grade grossa, com passo de aproximadamente 220\kW{}; e (ii) busca de padrões a partir do melhor ponto da grade, com passo reduzido sucessivamente de 128\kW{} a 1\kW{}. O melhor resultado entre todos os pares constitui o ótimo de referência, $f^{*}$.
+
+Como a busca nas potências é local, $f^{*}$ é uma referência forte, mas não uma prova de otimalidade global. Por esse motivo, adotou-se como $f^{*}$ o menor valor conhecido entre a busca exaustiva e todas as execuções das metaheurísticas.
+
+\subsection{Protocolo experimental}
+\label{subsec:met-protocolo}
+
+Cada algoritmo foi executado $R = 30$ vezes de forma independente, com sementes do gerador de números pseudoaleatórios fixas e distintas para cada execução, o que garante a reprodutibilidade integral do experimento. Em cada execução, o critério de parada foi o esgotamento de um orçamento de $T = 3000$ avaliações da função objetivo, isto é, 3000 soluções do fluxo de potência. A adoção de um orçamento fixo de avaliações, em vez de um número fixo de iterações, assegura comparação equitativa entre algoritmos com diferentes números de avaliações por iteração \cite{Derrac:2011}. Os resultados de cada execução (histórico do melhor valor, solução final e tempo de processamento) foram armazenados em arquivo, permitindo a reanálise sem nova simulação.
+
+\subsection{Métricas de desempenho e de convergência}
+\label{subsec:met-metricas}
+
+Sejam $f_r$ o melhor valor obtido na execução $r$ e $h_r(t)$ o melhor valor encontrado até a $t$-ésima avaliação. Para cada algoritmo, foram calculados a média, o desvio-padrão amostral, a mediana, o melhor e o pior valor de $\{f_r\}_{r=1}^{R}$, além do tempo médio de processamento por execução. Considera-se bem-sucedida a execução cujo resultado final não excede em mais de $\tau = 1\,\%$ o melhor valor conhecido, de modo que a taxa de sucesso é definida por
+\begin{equation}
+	\label{eq:taxa-sucesso}
+	\mathrm{TS} = \frac{100}{R} \sum_{r=1}^{R} \mathbf{1}\!\left[f_r \leq (1+\tau)\, f^{*}\right] \quad (\%),
+\end{equation}
+em que $\mathbf{1}[\cdot]$ é a função indicadora. A velocidade de convergência é quantificada pelo número de avaliações necessárias para atingir esse limiar,
+\begin{equation}
+	\label{eq:avaliacoes-sucesso}
+	t_r^{\mathrm{suc}} = \min\left\{ t \in \{1, \ldots, T\} : h_r(t) \leq (1+\tau)\, f^{*} \right\},
+\end{equation}
+cuja mediana é tomada apenas sobre as execuções bem-sucedidas. Complementarmente, são analisadas as curvas de convergência (mediana de $h_r(t)$ ao longo das avaliações), os diagramas de caixa da distribuição de $f_r$ e a frequência das soluções finais (pares de barras) encontradas. Comparações pareadas entre algoritmos podem ser complementadas por testes estatísticos não paramétricos, conforme recomendado por \citeonline{Derrac:2011}.
+
+Quanto à convergência numérica do fluxo de potência, foram mantidos os critérios padrão do \ac{OpenDSS} para o modo \textit{snapshot} (tolerância de $10^{-4}$\unid{pu} na variação das tensões entre iterações). O indicador de convergência é verificado em todas as avaliações, e eventuais soluções não convergidas recebem a penalidade $\lambda\sub{NC}$, sendo, na prática, descartadas pelos algoritmos.
+
+% =====================================================================
+\section{Análise e Validação dos Resultados}
+\label{sec:met-validacao}
+
+A validação das soluções foi conduzida em três níveis. No primeiro, as soluções finais das metaheurísticas foram comparadas com o ótimo de referência obtido por enumeração (Seção~\ref{subsec:met-referencia}), o que permite avaliar não apenas o desempenho relativo entre os algoritmos, mas também a distância absoluta ao ótimo. No segundo, as melhores soluções foram novamente simuladas a partir da recompilação completa do circuito, verificando-se a coincidência das perdas com os valores obtidos durante a otimização e a ausência de qualquer termo de penalidade, isto é, o atendimento simultâneo às restrições de tensão, carregamento e penetração. No terceiro, foram analisados os perfis de tensão em função da distância à subestação, o carregamento do transformador XFM1 e a redução percentual das perdas em relação ao caso base, de modo a interpretar fisicamente as localizações escolhidas.

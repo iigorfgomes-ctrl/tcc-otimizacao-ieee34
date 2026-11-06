@@ -1,0 +1,370 @@
+\chapter{Fundamentação Teórica}
+\label{cap:fundamentacao}
+
+Este capítulo apresenta os fundamentos teóricos que sustentam a metodologia descrita no Capítulo~\ref{cap:metodologia}. Inicialmente, são abordadas as características das redes de distribuição e os métodos de solução do fluxo de potência, com ênfase no algoritmo empregado pelo \ac{OpenDSS}. Em seguida, são descritos os modelos de carga, de \ac{GD} e de reguladores de tensão, bem como o efeito da \ac{GD} sobre as perdas e o perfil de tensão. Por fim, são apresentados os conceitos de otimização com restrições, as oito metaheurísticas comparadas e as ferramentas computacionais utilizadas.
+
+% =====================================================================
+\section{Sistemas de Distribuição de Energia Elétrica}
+\label{sec:ft-distribuicao}
+
+Os sistemas de distribuição primária operam, em sua maioria, com topologia radial, isto é, cada barra é alimentada por um único caminho a partir da subestação. Diferentemente dos sistemas de transmissão, apresentam elevada relação $R/X$ dos condutores, desequilíbrio entre fases decorrente de ramais monofásicos e bifásicos, cargas distribuídas ao longo dos trechos e linhas sem transposição \cite{Kersting:2017}. Essas características tornam inadequadas as simplificações usuais da análise de transmissão, como a representação monofásica equivalente e o desacoplamento entre potência ativa e módulo da tensão, e exigem modelos polifásicos.
+
+O alimentador IEEE 34 barras \cite{Kersting:1991} é um alimentador real localizado no estado do Arizona (EUA), com tensão nominal de 24,9\kV{}. É caracterizado por grande extensão e carregamento leve, o que resulta em quedas de tensão expressivas e na necessidade de dois reguladores de tensão em série no tronco principal. Possui ainda um transformador abaixador para 4,16\kV{} que alimenta um pequeno ramal, cargas desequilibradas, concentradas e distribuídas, com diferentes modelos de dependência da tensão, e dois bancos de capacitores \cite{Kersting:1991,Kersting:2017}. Essas particularidades o tornam um caso clássico para a validação de métodos de fluxo de potência e de planejamento em redes desequilibradas.
+
+% =====================================================================
+\section{Fluxo de Potência}
+\label{sec:ft-fluxo}
+
+O problema de fluxo de potência consiste em determinar o estado da rede, representado pelos fasores de tensão em todas as barras, a partir das demandas, das gerações e dos parâmetros da rede \cite{Monticelli:1983}. Considerando uma rede de $n$ barras e sua matriz de admitâncias nodal $\mathbf{Y} = \mathbf{G} + \iu\mathbf{B}$, as correntes injetadas relacionam-se com as tensões por
+\begin{equation}
+	\label{eq:ivy}
+	\mathbf{I} = \mathbf{Y}\,\mathbf{V},
+\end{equation}
+e a potência complexa injetada na barra $i$ é
+\begin{equation}
+	\label{eq:potencia-complexa}
+	S_i = P_i + \iu Q_i = V_i\, I_i^{*} = V_i \sum_{k=1}^{n} Y_{ik}^{*}\, V_k^{*}.
+\end{equation}
+
+Escrevendo-se $V_i = |V_i|\,\eu^{\iu\theta_i}$ e $\theta_{ik} = \theta_i - \theta_k$, obtêm-se as equações de balanço de potência na forma polar:
+\begin{align}
+	P_i &= |V_i| \sum_{k=1}^{n} |V_k| \left( G_{ik}\cos\theta_{ik} + B_{ik}\,\seno\,\theta_{ik} \right), \label{eq:balanco-p}\\
+	Q_i &= |V_i| \sum_{k=1}^{n} |V_k| \left( G_{ik}\,\seno\,\theta_{ik} - B_{ik}\cos\theta_{ik} \right). \label{eq:balanco-q}
+\end{align}
+
+Por serem não lineares, as Eqs.~\eqref{eq:balanco-p} e \eqref{eq:balanco-q} são resolvidas iterativamente. No método de Newton-Raphson, os resíduos de potência são linearizados em torno do ponto corrente por meio da matriz jacobiana $\mathbf{J}$ \cite{Monticelli:1983}:
+\begin{equation}
+	\label{eq:newton}
+	\begin{bmatrix} \Delta\mathbf{P} \\ \Delta\mathbf{Q} \end{bmatrix}
+	= \mathbf{J}
+	\begin{bmatrix} \Delta\boldsymbol{\theta} \\ \Delta|\mathbf{V}| \end{bmatrix},
+	\qquad
+	\mathbf{J} =
+	\begin{bmatrix}
+		\partial\mathbf{P}/\partial\boldsymbol{\theta} & \partial\mathbf{P}/\partial|\mathbf{V}| \\
+		\partial\mathbf{Q}/\partial\boldsymbol{\theta} & \partial\mathbf{Q}/\partial|\mathbf{V}|
+	\end{bmatrix}.
+\end{equation}
+
+Em redes radiais, são também empregados métodos de varredura (\textit{backward/forward sweep}), que exploram a estrutura em árvore da rede \cite{Kersting:2017}, e as equações de fluxo nos ramos (\textit{DistFlow}) de \citeonline{Baran:1989}. Para um ramo entre as barras $i$ e $i+1$, com resistência $r_i$ e reatância $x_i$, e sendo $P_i$ e $Q_i$ os fluxos que deixam a barra $i$ e $p_{i+1}$ e $q_{i+1}$ as demandas da barra $i+1$, tem-se
+\begin{align}
+	P_{i+1} &= P_i - r_i\,\frac{P_i^2 + Q_i^2}{|V_i|^2} - p_{i+1}, \label{eq:distflow-p}\\
+	Q_{i+1} &= Q_i - x_i\,\frac{P_i^2 + Q_i^2}{|V_i|^2} - q_{i+1}, \label{eq:distflow-q}\\
+	|V_{i+1}|^2 &= |V_i|^2 - 2\left(r_i P_i + x_i Q_i\right) + \left(r_i^2 + x_i^2\right)\frac{P_i^2 + Q_i^2}{|V_i|^2}. \label{eq:distflow-v}
+\end{align}
+A Eq.~\eqref{eq:distflow-v} explicita o mecanismo pelo qual uma injeção local de potência ativa, ao reduzir $P_i$ nos ramos a montante, eleva a tensão ao longo do alimentador, efeito tanto mais intenso quanto maior a resistência dos ramos.
+
+\subsection{Método de solução do OpenDSS}
+\label{subsec:ft-opendss-solucao}
+
+O \ac{OpenDSS} representa o circuito por elementos de transporte de energia (\textit{power delivery}), como linhas, transformadores e capacitores, que contribuem apenas para a matriz de admitâncias do sistema, e por elementos de conversão de energia (\textit{power conversion}), como cargas e geradores, cujo comportamento não linear é representado por correntes de compensação injetadas na rede \cite{Dugan:2020}. Assim, o problema é posto na forma
+\begin{equation}
+	\label{eq:opendss-sistema}
+	\mathbf{Y}\sub{sys}\, \mathbf{V} = \mathbf{I}\sub{inj}(\mathbf{V}),
+\end{equation}
+em que $\mathbf{Y}\sub{sys}$ inclui as admitâncias primitivas de todos os elementos e uma parcela linear das cargas, e $\mathbf{I}\sub{inj}(\mathbf{V})$ reúne as correntes de compensação dos elementos de conversão. O método padrão (\textit{normal}) resolve a Eq.~\eqref{eq:opendss-sistema} por iteração de ponto fixo,
+\begin{equation}
+	\label{eq:opendss-iteracao}
+	\mathbf{V}^{(\kappa+1)} = \mathbf{Y}\sub{sys}^{-1}\, \mathbf{I}\sub{inj}\!\left(\mathbf{V}^{(\kappa)}\right),
+\end{equation}
+utilizando a fatoração esparsa de $\mathbf{Y}\sub{sys}$, que permanece constante enquanto a topologia e os parâmetros não se alteram. A convergência é declarada quando a máxima variação relativa das tensões nodais entre duas iterações consecutivas é inferior à tolerância especificada:
+\begin{equation}
+	\label{eq:opendss-convergencia}
+	\max_{n \in \mathcal{N}} \frac{\left|V_n^{(\kappa+1)} - V_n^{(\kappa)}\right|}{V_{n}^{\mathrm{base}}} < \varepsilon.
+\end{equation}
+
+Elementos de controle, como os reguladores de tensão, atuam em um laço externo: após a convergência do fluxo de potência, cada controle verifica sua condição de atuação e, havendo mudança de estado (por exemplo, de \textit{tap}), o fluxo é novamente resolvido, até que nenhum controle altere seu estado ou se atinja o número máximo de iterações de controle \cite{Dugan:2020}. Como o estado final dos controles depende da condição inicial, uma sequência de soluções com dados diferentes pode conduzir a posições de \textit{tap} distintas para um mesmo ponto de operação, aspecto tratado na implementação descrita na Seção~\ref{subsec:met-arquitetura}.
+
+% =====================================================================
+\section{Modelos de Carga}
+\label{sec:ft-modelos-carga}
+
+A potência absorvida pelas cargas varia com a tensão aplicada. Uma representação usual é o modelo exponencial \cite{Kersting:2017}:
+\begin{equation}
+	\label{eq:carga-exponencial}
+	P = P_0 \left(\frac{|V|}{|V_0|}\right)^{n_p}, \qquad
+	Q = Q_0 \left(\frac{|V|}{|V_0|}\right)^{n_q},
+\end{equation}
+em que $P_0$ e $Q_0$ são as potências na tensão nominal $|V_0|$. Os casos particulares $n = 0$, $n = 1$ e $n = 2$ correspondem, respectivamente, aos modelos de potência constante, corrente constante e impedância constante. A combinação desses três comportamentos resulta no modelo polinomial ZIP:
+\begin{equation}
+	\label{eq:carga-zip}
+	P = P_0 \left[ a_Z \left(\frac{|V|}{|V_0|}\right)^{2} + a_I \frac{|V|}{|V_0|} + a_P \right], \qquad a_Z + a_I + a_P = 1.
+\end{equation}
+
+No \ac{OpenDSS}, esses comportamentos são selecionados pelo parâmetro \texttt{model} das cargas, conforme a Tab.~\ref{tab:modelos-carga}. Para evitar problemas de convergência em condições de tensão muito baixa, o simulador converte automaticamente as cargas de potência constante em impedância constante quando a tensão sai de uma faixa predefinida \cite{Dugan:2020}.
+
+% =====================================================================
+\section{Modelo de Geração Distribuída e Reguladores de Tensão}
+\label{sec:ft-gd-reguladores}
+
+\subsection{Gerador de potência constante}
+\label{subsec:ft-gerador}
+
+Para estudos em regime permanente, unidades de \ac{GD} baseadas em inversores são usualmente representadas como fontes de potência constante (modelo PQ), uma vez que o controle do inversor regula a potência injetada independentemente das pequenas variações de tensão \cite{IEEE:1547-2018}. No \ac{OpenDSS}, o elemento \texttt{Generator} com \texttt{model=1} injeta, em cada fase, a corrente
+\begin{equation}
+	\label{eq:gerador-pq}
+	I_{\mathrm{GD}} = \left(\frac{S_{\mathrm{GD}}}{V}\right)^{*} = \frac{P_{\mathrm{GD}} - \iu Q_{\mathrm{GD}}}{V^{*}},
+\end{equation}
+recalculada a cada iteração da Eq.~\eqref{eq:opendss-iteracao}. Com fator de potência unitário, tem-se $Q_{\mathrm{GD}} = P_{\mathrm{GD}}\tan(\arccos \mathrm{fp}) = 0$, isto é, a unidade injeta apenas potência ativa. Esse modo de operação corresponde ao padrão de fábrica de grande parte dos inversores fotovoltaicos, embora a norma IEEE 1547 preveja modos de controle de reativos, como fator de potência fixo e \textit{volt-var}, que podem ser exigidos pela distribuidora \cite{IEEE:1547-2018}.
+
+\subsection{Reguladores de tensão}
+\label{subsec:ft-reguladores}
+
+Os reguladores de tensão de distribuição são autotransformadores com comutação de \textit{tap} sob carga, tipicamente com 32 degraus de 0,625\,\% em torno da posição neutra, o que corresponde a uma faixa de regulação de $\pm 10\,\%$ \cite{Kersting:2017}. A relação de transformação é dada por
+\begin{equation}
+	\label{eq:regulador-tap}
+	a = 1 + 0{,}00625\, n_{\mathrm{tap}}, \qquad n_{\mathrm{tap}} \in \{-16, \ldots, +16\}.
+\end{equation}
+
+O controle atua por meio do compensador de queda na linha, que estima a tensão em um ponto remoto (centro de carga) a partir da tensão e da corrente medidas no regulador, referidas ao secundário dos transformadores de potencial (relação $N\sub{PT}$) e de corrente (corrente primária nominal $I\sub{CT}$):
+\begin{equation}
+	\label{eq:compensador}
+	V_c = \frac{V\sub{reg}}{N\sub{PT}} - \left(R' + \iu X'\right)\frac{I\sub{reg}}{I\sub{CT}},
+\end{equation}
+em que $R'$ e $X'$ são os ajustes do compensador, em volts. O \textit{tap} é alterado sempre que $|V_c|$ permanece fora da banda $\left[V\sub{ref} - \mathrm{BW}/2,\; V\sub{ref} + \mathrm{BW}/2\right]$ por um tempo superior ao retardo ajustado \cite{Kersting:2017}. No alimentador IEEE 34 barras, os dois bancos de reguladores possuem ajustes distintos de tensão de referência e de compensação, conforme definido no caso de teste \cite{Kersting:1991}.
+
+% =====================================================================
+\section{Impactos da Geração Distribuída sobre Perdas e Perfil de Tensão}
+\label{sec:ft-impactos}
+
+\subsection{Perdas ativas}
+\label{subsec:ft-perdas}
+
+As perdas ativas de um alimentador correspondem à soma das perdas por efeito Joule em seus ramos, ou, equivalentemente, à parte real da soma das potências injetadas em todas as barras:
+\begin{equation}
+	\label{eq:perdas}
+	P\sub{perdas} = \sum_{\ell \in \mathcal{L}} \sum_{\varphi} R_{\ell,\varphi}\, \left|I_{\ell,\varphi}\right|^{2}
+	= \operatorname{Re}\left\{ \sum_{i=1}^{n} V_i\, I_i^{*} \right\},
+\end{equation}
+em que a segunda forma, utilizada pelo \ac{OpenDSS}, inclui também os acoplamentos mútuos entre fases e as perdas nos transformadores. Para a análise de alocação, é útil a fórmula exata de perdas, escrita em termos das injeções nodais \cite{Acharya:2006}:
+\begin{equation}
+	\label{eq:perdas-exatas}
+	P\sub{perdas} = \sum_{i=1}^{n}\sum_{j=1}^{n} \left[ \alpha_{ij}\left(P_iP_j + Q_iQ_j\right) + \beta_{ij}\left(Q_iP_j - P_iQ_j\right) \right],
+\end{equation}
+com
+\begin{equation}
+	\label{eq:alfa-beta}
+	\alpha_{ij} = \frac{r_{ij}}{|V_i||V_j|}\cos(\theta_i - \theta_j), \qquad
+	\beta_{ij} = \frac{r_{ij}}{|V_i||V_j|}\,\seno(\theta_i - \theta_j),
+\end{equation}
+sendo $r_{ij}$ a parte real do elemento $ij$ da matriz de impedâncias nodal $\mathbf{Z} = \mathbf{Y}^{-1}$. Derivando-se a Eq.~\eqref{eq:perdas-exatas} em relação à injeção ativa na barra $i$ e igualando-se a zero, obtém-se a potência de uma \ac{GD} de fator de potência unitário que minimiza as perdas quando conectada nessa barra \cite{Acharya:2006}:
+\begin{equation}
+	\label{eq:pgd-otima}
+	P_{\mathrm{GD},i}^{\mathrm{opt}} = P_{D,i} + \frac{1}{\alpha_{ii}}\left[ \beta_{ii}\, Q_i - \sum_{\substack{j=1\\ j\neq i}}^{n}\left(\alpha_{ij}P_j - \beta_{ij}Q_j\right) \right],
+\end{equation}
+em que $P_{D,i}$ é a demanda ativa local. A Eq.~\eqref{eq:perdas-exatas} é quadrática nas injeções, o que explica o comportamento em ``U'' das perdas em função da potência da \ac{GD}: as perdas decrescem até um mínimo, associado ao atendimento local da demanda a jusante, e voltam a crescer quando o excedente passa a fluir em sentido reverso. A expressão~\eqref{eq:pgd-otima}, entretanto, pressupõe rede monofásica equivalente, uma única unidade e ausência de controles, razão pela qual, neste trabalho, a otimização é realizada diretamente sobre o modelo completo do simulador.
+
+\subsection{Elevação de tensão}
+\label{subsec:ft-elevacao-tensao}
+
+Considerando-se o sistema de duas barras da Fig.~\ref{fig:duas-barras}, no qual uma \ac{GD} injeta $P$ e $Q$ na barra 2 por meio de um ramo de impedância $R + \iu X$, a diferença entre as tensões pode ser aproximada, para pequenos ângulos, por (Eq.~\eqref{eq:distflow-v} desprezando o termo quadrático)
+\begin{equation}
+	\label{eq:delta-v}
+	\Delta V = |V_2| - |V_1| \approx \frac{R\,P + X\,Q}{|V_2|}.
+\end{equation}
+Em redes de distribuição, nas quais $R$ é comparável ou superior a $X$, a injeção de potência ativa é a principal causa de elevação de tensão, e a absorção de reativos ($Q < 0$) é um meio de mitigá-la. A Eq.~\eqref{eq:delta-v} também mostra que o efeito é tanto maior quanto mais distante eletricamente da subestação estiver a unidade, isto é, quanto maior a impedância acumulada até o ponto de conexão.
+
+\begin{figure}[htb]
+	\caption{\label{fig:duas-barras}Sistema de duas barras com geração distribuída.}
+	\begin{center}
+		\begin{tikzpicture}[thick, font=\small]
+			\draw (0,-0.6) -- (0,0.6) node[above] {Barra 1: $V_1$};
+			\draw (6,-0.6) -- (6,0.6) node[above] {Barra 2: $V_2$};
+			\draw (0,0) -- (1.8,0);
+			\draw (1.8,-0.2) rectangle (4.2,0.2);
+			\node[below=3mm] at (3,0) {$R + \iu X$};
+			\draw (4.2,0) -- (6,0);
+			\draw[{Stealth[length=2.5mm]}-] (6,-0.3) -- (7.05,-0.3);
+			\draw (7.5,-0.3) circle (0.45) node[font=\footnotesize] {GD};
+			\node[right] at (8.0,-0.3) {$P + \iu Q$};
+			\draw[-{Stealth[length=2.5mm]}] (4.8,0.4) -- (2.0,0.4) node[midway, above] {fluxo reverso};
+		\end{tikzpicture}
+	\end{center}
+	\legend{Fonte: elaborado pelo autor.}
+\end{figure}
+
+\subsection{Limites regulatórios de tensão}
+\label{subsec:ft-prodist}
+
+No Brasil, os níveis de tensão em regime permanente são classificados pelo Módulo~8 do \ac{PRODIST} em faixas adequada, precária e crítica, em relação à tensão de referência $V\sub{ref}$ \cite{ANEEL:PRODIST8}. Para pontos de conexão com tensão nominal superior a 1\kV{} e inferior a 69\kV{}, faixa que abrange o alimentador estudado, os limites são os indicados na Tab.~\ref{tab:prodist}.
+
+\begin{table}[htb]
+	\IBGEtab{%
+		\caption{Faixas de classificação da tensão em regime permanente para tensão nominal entre 1\,kV e 69\,kV.}%
+		\label{tab:prodist}
+	}{%
+		\begin{tabular}{ll}
+			\toprule
+			\textbf{Classificação} & \textbf{Faixa de variação da tensão de leitura ($V\sub{L}$)} \\
+			\midrule
+			Adequada & $0{,}93\,V\sub{ref} \leq V\sub{L} \leq 1{,}05\,V\sub{ref}$ \\
+			Precária & $0{,}90\,V\sub{ref} \leq V\sub{L} < 0{,}93\,V\sub{ref}$ \\
+			Crítica & $V\sub{L} < 0{,}90\,V\sub{ref}$ ou $V\sub{L} > 1{,}05\,V\sub{ref}$ \\
+			\bottomrule
+		\end{tabular}%
+	}{%
+		\fonte{Adaptado de \citeonline{ANEEL:PRODIST8}.}%
+	}
+\end{table}
+
+% =====================================================================
+\section{Otimização com Restrições}
+\label{sec:ft-otimizacao}
+
+O problema de alocação de \ac{GD} pertence à classe dos problemas de otimização não linear inteira mista, que pode ser escrita genericamente como
+\begin{equation}
+	\label{eq:problema-geral}
+	\begin{aligned}
+		\min_{\vetor{z},\,\vetor{y}} \quad & F(\vetor{z}, \vetor{y}) \\
+		\text{sujeito a} \quad & h_j(\vetor{z}, \vetor{y}) = 0, \quad j = 1, \ldots, m_h, \\
+		& g_j(\vetor{z}, \vetor{y}) \leq 0, \quad j = 1, \ldots, m_g, \\
+		& \vetor{z} \in \Z^{p}, \quad \vetor{y} \in \R^{q},
+	\end{aligned}
+\end{equation}
+em que $\vetor{z}$ reúne as variáveis discretas (localização), $\vetor{y}$ as contínuas (potências), as restrições de igualdade $h_j$ correspondem às equações de fluxo de potência e as de desigualdade $g_j$, aos limites operativos. Quando as equações de fluxo são resolvidas por um simulador externo, as restrições $h_j$ são satisfeitas implicitamente a cada avaliação, e as restrições $g_j$ podem ser incorporadas à função objetivo pelo método da penalidade externa:
+\begin{equation}
+	\label{eq:penalidade}
+	F_p(\vetor{z}, \vetor{y}) = F(\vetor{z}, \vetor{y}) + \sum_{j=1}^{m_g} \lambda_j \left[\max\left(0,\; g_j(\vetor{z}, \vetor{y})\right)\right]^{\gamma},
+\end{equation}
+com pesos $\lambda_j > 0$ e expoente $\gamma \geq 1$. Pesos suficientemente elevados fazem com que qualquer solução factível seja preferida a qualquer solução infactível, sem impedir que a busca atravesse regiões infactíveis durante a exploração. A função objetivo da Eq.~\eqref{eq:fo-penalizada} é um caso particular da Eq.~\eqref{eq:penalidade} com $\gamma = 1$.
+
+Por ser não convexo e conter variáveis discretas, esse problema pode apresentar múltiplos ótimos locais, o que motiva o uso de métodos de busca global. O teorema \textit{No Free Lunch} \cite{Wolpert:1997} estabelece, contudo, que nenhum algoritmo de busca é superior a outro quando o desempenho é ponderado igualmente sobre todos os problemas possíveis. Decorre daí que a escolha de um método para uma classe específica de problemas deve ser fundamentada em comparação experimental criteriosa, objeto deste trabalho.
+
+% =====================================================================
+\section{Metaheurísticas}
+\label{sec:ft-metaheuristicas}
+
+Metaheurísticas são estratégias de busca de alto nível, em geral inspiradas em fenômenos naturais ou sociais, que combinam exploração do espaço de busca (diversificação) e aproveitamento das regiões promissoras (intensificação) sem exigir derivadas da função objetivo. As oito metaheurísticas comparadas neste trabalho são populacionais: mantêm um conjunto de $N$ soluções candidatas $\vetor{x}_i \in \R^{D}$, atualizadas iterativamente. Nas expressões a seguir, $t$ denota a iteração, $\vetor{r}$ vetores de números aleatórios uniformes em $[0,1]$, $\odot$ o produto elemento a elemento, e $\vetor{x}^{\star}$ a melhor solução encontrada.
+
+\subsection{Otimização por Enxame de Partículas (PSO)}
+\label{subsec:ft-pso}
+
+No \ac{PSO}, cada partícula possui posição $\vetor{x}_i$ e velocidade $\vetor{v}_i$ e memoriza sua melhor posição $\vetor{p}_i$ \cite{Kennedy:1995}. A atualização, com o fator de inércia introduzido por \citeonline{Shi:1998}, é
+\begin{align}
+	\vetor{v}_i^{t+1} &= w^{t}\,\vetor{v}_i^{t} + c_1\,\vetor{r}_1 \odot \left(\vetor{p}_i - \vetor{x}_i^{t}\right) + c_2\,\vetor{r}_2 \odot \left(\vetor{x}^{\star} - \vetor{x}_i^{t}\right), \label{eq:pso-v}\\
+	\vetor{x}_i^{t+1} &= \vetor{x}_i^{t} + \vetor{v}_i^{t+1}, \label{eq:pso-x}
+\end{align}
+em que $c_1$ e $c_2$ são os coeficientes cognitivo e social e a inércia decresce linearmente, $w^{t} = w\sub{max} - (w\sub{max} - w\sub{min})\, t/T$, deslocando a ênfase da exploração para a intensificação. As componentes da velocidade são limitadas a $\pm v\sub{max}$.
+
+\subsection{Algoritmo Genético (GA)}
+\label{subsec:ft-ga}
+
+O \ac{GA} emula a evolução natural por meio dos operadores de seleção, cruzamento e mutação \cite{Holland:1975,Goldberg:1989}. Na seleção por torneio, $k$ indivíduos são sorteados e o de melhor aptidão é escolhido como progenitor. Na representação real, o cruzamento BLX-$\alpha$ \cite{Eshelman:1993} gera cada gene do descendente por amostragem uniforme em um intervalo estendido em torno dos genes dos pais $x^{(1)}_j$ e $x^{(2)}_j$:
+\begin{equation}
+	\label{eq:blx}
+	x_j^{\mathrm{filho}} \sim \mathcal{U}\!\left[\min\left(x^{(1)}_j, x^{(2)}_j\right) - \alpha\, d_j,\; \max\left(x^{(1)}_j, x^{(2)}_j\right) + \alpha\, d_j\right], \qquad d_j = \left|x^{(1)}_j - x^{(2)}_j\right|.
+\end{equation}
+A mutação gaussiana perturba cada gene, com probabilidade $p_m$, segundo $x_j \leftarrow x_j + \mathcal{N}(0, \sigma^2)$, e o elitismo preserva os melhores indivíduos entre gerações.
+
+\subsection{Evolução Diferencial (DE)}
+\label{subsec:ft-de}
+
+Na \ac{DE} com estratégia \textit{rand/1/bin} \cite{Storn:1997}, para cada indivíduo-alvo $\vetor{x}_i$ é gerado um vetor mutante a partir de três indivíduos distintos sorteados, $r_1 \neq r_2 \neq r_3 \neq i$, seguido de cruzamento binomial e seleção gulosa:
+\begin{align}
+	\vetor{m}_i &= \vetor{x}_{r_1} + F\left(\vetor{x}_{r_2} - \vetor{x}_{r_3}\right), \label{eq:de-mutacao}\\
+	u_{i,j} &= \begin{cases} m_{i,j}, & \text{se } r_j \leq CR \text{ ou } j = j\sub{rand}, \\ x_{i,j}, & \text{caso contrário,} \end{cases} \label{eq:de-cruzamento}\\
+	\vetor{x}_i^{t+1} &= \begin{cases} \vetor{u}_i, & \text{se } f(\vetor{u}_i) \leq f(\vetor{x}_i^{t}), \\ \vetor{x}_i^{t}, & \text{caso contrário,} \end{cases} \label{eq:de-selecao}
+\end{align}
+em que $F$ é o fator de escala e $CR$ a taxa de cruzamento.
+
+\subsection{Otimizador do Lobo Cinzento (GWO)}
+\label{subsec:ft-gwo}
+
+O \ac{GWO} modela a hierarquia e a caça de uma alcateia \cite{Mirjalili:2014}. As três melhores soluções, $\vetor{x}_\alpha$, $\vetor{x}_\beta$ e $\vetor{x}_\delta$, guiam as demais. Para cada líder $\ell \in \{\alpha, \beta, \delta\}$,
+\begin{equation}
+	\label{eq:gwo}
+	\vetor{d}_\ell = \left|\vetor{C}_\ell \odot \vetor{x}_\ell - \vetor{x}_i^{t}\right|, \qquad
+	\vetor{y}_\ell = \vetor{x}_\ell - \vetor{A}_\ell \odot \vetor{d}_\ell, \qquad
+	\vetor{x}_i^{t+1} = \frac{\vetor{y}_\alpha + \vetor{y}_\beta + \vetor{y}_\delta}{3},
+\end{equation}
+com $\vetor{A} = 2a\,\vetor{r}_1 - a$ e $\vetor{C} = 2\vetor{r}_2$. O parâmetro $a$ decresce linearmente de 2 a 0; enquanto $|A| > 1$ predomina a exploração e, quando $|A| < 1$, os lobos convergem para a presa.
+
+\subsection{Algoritmo de Otimização da Baleia (WOA)}
+\label{subsec:ft-woa}
+
+O \ac{WOA} inspira-se na caça por rede de bolhas das baleias-jubarte \cite{Mirjalili:2016}. Com probabilidade de 50\,\%, a baleia executa o cerco, de forma análoga à Eq.~\eqref{eq:gwo}, tomando como referência a melhor solução $\vetor{x}^{\star}$ (se $|A| < 1$) ou uma baleia aleatória $\vetor{x}\sub{rand}$ (se $|A| \geq 1$, fase de exploração). Nos demais casos, executa um movimento em espiral em torno de $\vetor{x}^{\star}$:
+\begin{equation}
+	\label{eq:woa-espiral}
+	\vetor{x}_i^{t+1} = \left|\vetor{x}^{\star} - \vetor{x}_i^{t}\right| \eu^{b\,l} \cos(2\pi l) + \vetor{x}^{\star},
+\end{equation}
+em que $b$ define a forma da espiral logarítmica e $l \sim \mathcal{U}[-1, 1]$.
+
+\subsection{Colônia de Abelhas Artificiais (ABC)}
+\label{subsec:ft-abc}
+
+No \ac{ABC} \cite{Karaboga:2007}, cada fonte de alimento é uma solução, explorada em três fases. As abelhas empregadas e as observadoras geram soluções vizinhas alterando uma dimensão $j$ aleatória com base em outra fonte $k \neq i$:
+\begin{equation}
+	\label{eq:abc-vizinho}
+	v_{i,j} = x_{i,j} + \phi_{i,j}\left(x_{i,j} - x_{k,j}\right), \qquad \phi_{i,j} \sim \mathcal{U}[-1, 1],
+\end{equation}
+mantendo a melhor entre $\vetor{v}_i$ e $\vetor{x}_i$. As observadoras escolhem as fontes com probabilidade proporcional à aptidão,
+\begin{equation}
+	\label{eq:abc-prob}
+	p_i = \frac{\mathrm{fit}_i}{\sum_{k=1}^{N} \mathrm{fit}_k}, \qquad \mathrm{fit}_i = \frac{1}{1 + f(\vetor{x}_i)}, \quad f(\vetor{x}_i) \geq 0,
+\end{equation}
+e a fonte que não é melhorada após $\mathit{limit}$ tentativas é abandonada e substituída por uma solução aleatória (fase das escoteiras).
+
+\subsection{Busca do Cuco (CSA)}
+\label{subsec:ft-csa}
+
+A \ac{CSA} \cite{Yang:2009} combina passos de Lévy, que alternam muitos passos curtos com saltos longos ocasionais, com o abandono de uma fração $p_a$ dos ninhos. Novas soluções são geradas por
+\begin{equation}
+	\label{eq:csa-levy}
+	\vetor{x}_i^{t+1} = \vetor{x}_i^{t} + \alpha_0 \, \vetor{s} \odot \left(\vetor{x}_i^{t} - \vetor{x}^{\star}\right), \qquad
+	s_j = \frac{u_j}{|v_j|^{1/\beta}},
+\end{equation}
+em que $\alpha_0$ é a escala do passo, $v_j \sim \mathcal{N}(0,1)$ e $u_j \sim \mathcal{N}(0, \sigma_u^2)$, com
+\begin{equation}
+	\label{eq:mantegna}
+	\sigma_u = \left[\frac{\Gamma(1+\beta)\,\seno(\pi\beta/2)}{\Gamma\!\left(\frac{1+\beta}{2}\right)\beta\, 2^{(\beta-1)/2}}\right]^{1/\beta},
+\end{equation}
+procedimento conhecido como algoritmo de Mantegna para geração de passos com distribuição de Lévy de índice $\beta$. Os ninhos abandonados são substituídos por $\vetor{x}_i + r\left(\vetor{x}_{k_1} - \vetor{x}_{k_2}\right)$, com $k_1$ e $k_2$ sorteados.
+
+\subsection{Otimização Baseada em Ensino-Aprendizagem (TLBO)}
+\label{subsec:ft-tlbo}
+
+O \ac{TLBO} \cite{Rao:2011} simula a interação entre professor e alunos e não possui parâmetros específicos além do tamanho da população. Na fase do professor, a turma é deslocada em direção ao melhor aluno $\vetor{x}^{\star}$, em função da média $\vetor{M}$ da turma:
+\begin{equation}
+	\label{eq:tlbo-professor}
+	\vetor{x}_i^{\mathrm{novo}} = \vetor{x}_i + \vetor{r} \odot \left(\vetor{x}^{\star} - T_F\,\vetor{M}\right), \qquad T_F \in \{1, 2\}.
+\end{equation}
+Na fase do aluno, cada aluno interage com outro aluno $k$ sorteado:
+\begin{equation}
+	\label{eq:tlbo-aluno}
+	\vetor{x}_i^{\mathrm{novo}} = \begin{cases} \vetor{x}_i + \vetor{r} \odot \left(\vetor{x}_i - \vetor{x}_k\right), & \text{se } f(\vetor{x}_i) < f(\vetor{x}_k), \\ \vetor{x}_i + \vetor{r} \odot \left(\vetor{x}_k - \vetor{x}_i\right), & \text{caso contrário.} \end{cases}
+\end{equation}
+Em ambas as fases, a nova solução é aceita somente se melhorar a função objetivo, de modo que cada aluno consome duas avaliações por iteração.
+
+% =====================================================================
+\section{Ferramentas Computacionais}
+\label{sec:ft-ferramentas}
+
+\subsection{OpenDSS}
+\label{subsec:ft-opendss}
+
+O \ac{OpenDSS} é um simulador de sistemas de distribuição desenvolvido pelo \ac{EPRI} e disponibilizado como software livre \cite{Dugan:2020}. Foi concebido para dar suporte a estudos de integração de \ac{GD}, eficiência energética e redes inteligentes, oferecendo modos de solução em regime permanente (\textit{snapshot}), séries temporais quase estáticas, curto-circuito e análise harmônica \cite{Dugan:2020}. Os circuitos são descritos por uma linguagem de comandos textual (por exemplo, \texttt{new}, \texttt{edit}, \texttt{solve}), e o motor de cálculo é acessível por meio de uma interface \ac{COM} ou de uma biblioteca dinâmica (\ac{DLL}), o que permite controlá-lo a partir de linguagens externas.
+
+\subsection{Interfaces Python}
+\label{subsec:ft-python}
+
+A biblioteca \textit{py-dss-interface} \cite{Radatz:pydssinterface} encapsula as funções da \ac{DLL} oficial do \ac{OpenDSS} em módulos Python organizados por tipo de objeto (\texttt{circuit}, \texttt{bus}, \texttt{lines}, \texttt{loads}, \texttt{transformers}, \texttt{regcontrols}, \texttt{solution}, entre outros), além do envio de comandos de texto pelo método \texttt{text}. Essa organização permite, em um mesmo processo, editar o circuito, resolver o fluxo de potência e ler diretamente os vetores de tensões, correntes e perdas como estruturas nativas, sem a escrita e a leitura de arquivos intermediários. A Tab.~\ref{tab:interfaces} compara essa biblioteca com outras duas interfaces Python utilizadas na etapa de verificação.
+
+\begin{table}[htb]
+	\IBGEtab{%
+		\caption{Comparação entre interfaces Python para o OpenDSS.}%
+		\label{tab:interfaces}
+	}{%
+		\footnotesize
+		\begin{tabular}{p{3.2cm}p{3.6cm}p{6.6cm}}
+			\toprule
+			\textbf{Biblioteca} & \textbf{Motor de cálculo} & \textbf{Estilo da API} \\
+			\midrule
+			\textit{py-dss-interface} & DLL oficial do EPRI & Módulos por objeto, nomes em \textit{snake\_case} (\texttt{dss.circuit.losses}) \\
+			OpenDSSDirect.py & DSS C-API (DSS-Extensions) & Funções em \textit{CamelCase}; utilitários para \textit{DataFrames} \\
+			dss-python & DSS C-API (DSS-Extensions) & Orientada a objetos, espelhando a interface COM (\texttt{DSS.ActiveCircuit.Losses}) \\
+			\bottomrule
+		\end{tabular}%
+	}{%
+		\fonte{Elaborado pelo autor.}%
+	}
+\end{table}

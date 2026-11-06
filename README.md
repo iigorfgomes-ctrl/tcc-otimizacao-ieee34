@@ -9,9 +9,20 @@ Trabalho de Conclusão de Curso: estudo da inserção de geração distribuída 
 ├── ieee34_demo.ipynb   # notebook principal (OpenDSS + Python, simulador de GD, metaheurísticas)
 ├── resultados_metaheuristicas/   # resultados salvos pela seção 8 (criada ao executar)
 ├── artigos/            # referências bibliográficas
+├── latex/              # texto do TCC (abnTeX2 / classe CCEE-UFBA)
 ├── requirements.txt
 └── README.md
 ```
+
+### `latex/`
+
+Texto da monografia. O arquivo principal é `latex/TCC_FINAL_CCEE.tex`, e o PDF compilado (`TCC_FINAL_CCEE.pdf`) é versionado junto.
+
+- Capítulos: `capitulo1.tex` … `capitulo7.tex`; elementos pré-textuais em `resumo.tex`, `dedicatoria.tex` etc.
+- `Auxiliares/`: classe abnTeX2, estilos de citação, lista de siglas/símbolos e a bibliografia `ref-TCC.bib`
+- `Figuras/`: imagens usadas no texto
+
+Para compilar: `pdflatex → bibtex → pdflatex → pdflatex` (a receita já está configurada em `latex/.vscode/settings.json` para o LaTeX Workshop do VS Code).
 
 ### `ieee34_demo.ipynb`
 
