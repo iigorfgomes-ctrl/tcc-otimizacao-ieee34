@@ -77,22 +77,31 @@
 % Livros-texto: sistemas de distribuição e fluxo de potência
 % ---------------------------------------------------------------------
 
-% VERIFICAR: edição
+% Conferido em 13/11/2026: Crossref (DOI 10.1201/9781315120782) e Open Library
+% (ISBN 9781498772143, 526 p.). Nao ha exemplar no Pergamum/UFBA.
+% A 5a ed. (2022) mudou de titulo e tem outro coautor: "Distribution System
+% Modeling and Analysis with MATLAB and WindMil", Kersting e Robert Kerestes,
+% DOI 10.1201/9781003261094. A citacao continua na 4a ed.
 @book{Kersting:2017,
   author    = {Kersting, William H.},
   title     = {Distribution System Modeling and Analysis},
   edition   = {4},
   publisher = {CRC Press},
   address   = {Boca Raton},
-  year      = {2017}
+  year      = {2017},
+  isbn      = {978-1-4987-7214-3},
+  doi       = {10.1201/9781315120782}
 }
 
+% Conferido em 13/11/2026 no Pergamum/UFBA (acervo 14899, Esc. Politecnica,
+% 621.319 2 M791f): Edgard Blucher / CEPEL, 1983, 164 p.
 @book{Monticelli:1983,
   author    = {Monticelli, Alcir J.},
   title     = {Fluxo de carga em redes de energia el{\'e}trica},
-  publisher = {Edgard Bl{\"u}cher},
+  publisher = {Edgard Bl{\"u}cher; Rio de Janeiro: Centro de Pesquisas de Energia El{\'e}trica},
   address   = {S{\~a}o Paulo},
-  year      = {1983}
+  year      = {1983},
+  pages     = {164}
 }
 
 % VERIFICAR
@@ -135,13 +144,32 @@
 % Ferramentas computacionais
 % ---------------------------------------------------------------------
 
-% VERIFICAR: ano/versão do manual efetivamente consultado
-@manual{Dugan:2020,
+% Conferido em 13/11/2026 na folha de rosto de trunk/Doc/OpenDSSManual.docx
+% (SourceForge electricdss, r3758): "Reference Guide ... Nov 2022".
+@book{Dugan:2022,
   author       = {Dugan, Roger C. and Montenegro, Davis},
   title        = {Reference Guide: The Open Distribution System Simulator ({OpenDSS})},
-  organization = {Electric Power Research Institute (EPRI)},
+  publisher    = {Electric Power Research Institute (EPRI)},
   address      = {Palo Alto},
-  year         = {2020}
+  month        = nov,
+  year         = {2022},
+  url          = {https://sourceforge.net/p/electricdss/code/HEAD/tree/trunk/Doc/},
+  urlaccessdate= {13 nov. 2026}
+}
+
+% Nota tecnica do metodo de solucao (ponto fixo com correntes de compensacao).
+% Conferido em 13/11/2026 na folha de rosto do arquivo
+% trunk/Doc/OpenDSS Power Flow Method.docx (r2072).
+@book{Dugan:2017,
+  author       = {Dugan, Roger C.},
+  title        = {{OpenDSS} Power Flow Method},
+  publisher    = {Electric Power Research Institute (EPRI)},
+  address      = {Palo Alto},
+  note         = {Nota t{\'e}cnica},
+  month        = nov,
+  year         = {2017},
+  url          = {https://sourceforge.net/p/electricdss/code/HEAD/tree/trunk/Doc/},
+  urlaccessdate= {13 nov. 2026}
 }
 
 @misc{Radatz:pydssinterface,
@@ -405,10 +433,254 @@
   pages   = {177--189}
 }
 
+% Conferido em 13/11/2026 na ficha catalografica do proprio documento
+% (Fontes do TCC/BEN2026.pdf): "Rio de Janeiro: EPE, 2026".
+@book{EPE:2026,
+  author        = {{Empresa de Pesquisa Energ{\'e}tica}},
+  title         = {Balan{\c c}o Energ{\'e}tico Nacional 2026: ano base 2025},
+  publisher     = {EPE},
+  address       = {Rio de Janeiro},
+  year          = {2026},
+  url           = {https://www.epe.gov.br},
+  urlaccessdate = {13 nov. 2026}
+}
+
 @misc{ANEEL:MMGD2023,
   author       = {{O Setor El{\'e}trico}},
   title        = {Micro e minigera{\c c}{\~a}o distribu{\'i}da apresentam aumento de 7,4 {GW} em 2023; pot{\^e}ncia instalada total supera os 25 {GW}},
   howpublished = {Reportagem com dados do painel de acompanhamento da ANEEL},
   year         = {2024},
   note         = {Dispon{\'i}vel em: \url{https://www.osetoreletrico.com.br/?p=159099}. Acesso em: 31 out. 2026}
+}
+
+% ---------------------------------------------------------------------
+% Gemeos digitais (metadados conferidos em 13/11/2026 no Crossref/OpenAlex;
+% Zhou:2019 conferido no IEEE Xplore via CAPES)
+% ---------------------------------------------------------------------
+
+@article{Kritzinger:2018,
+  author  = {Kritzinger, Werner and Karner, Matthias and Traar, Georg and Henjes, Jan and Sihn, Wilfried},
+  title   = {Digital Twin in Manufacturing: A Categorical Literature Review and Classification},
+  journal = {IFAC-PapersOnLine},
+  year    = {2018},
+  volume  = {51},
+  number  = {11},
+  pages   = {1016--1022},
+  doi     = {10.1016/j.ifacol.2018.08.474}
+}
+
+@article{Palensky:2021,
+  author  = {Palensky, Peter and Cvetkovi{\'c}, Milo{\v s} and Gusain, Digvijay and Joseph, Arun},
+  title   = {Digital Twins and Their Use in Future Power Systems},
+  journal = {Digital Twin},
+  year    = {2021},
+  volume  = {1},
+  number  = {3},
+  pages   = {4},
+  doi     = {10.12688/digitaltwin.17435.2}
+}
+
+@article{Jafari:2023,
+  author  = {Jafari, Mina and Kavousi-Fard, Abdollah and Chen, Tao and Karimi, Mazaher},
+  title   = {A Review on Digital Twin Technology in Smart Grid, Transportation System and Smart City: Challenges and Future},
+  journal = {IEEE Access},
+  year    = {2023},
+  volume  = {11},
+  pages   = {17471--17484},
+  doi     = {10.1109/ACCESS.2023.3241588}
+}
+
+@article{Heluany:2024,
+  author  = {Heluany, Jessica B. and Gkioulos, Vasileios},
+  title   = {A Review on Digital Twins for Power Generation and Distribution},
+  journal = {International Journal of Information Security},
+  year    = {2024},
+  volume  = {23},
+  number  = {2},
+  pages   = {1171--1195},
+  doi     = {10.1007/s10207-023-00784-x}
+}
+
+@article{Zhou:2019,
+  author  = {Zhou, Mike and Yan, Jianfeng and Feng, Donghao},
+  title   = {Digital Twin Framework and Its Application to Power Grid Online Analysis},
+  journal = {CSEE Journal of Power and Energy Systems},
+  year    = {2019},
+  volume  = {5},
+  number  = {3},
+  pages   = {391--398},
+  doi     = {10.17775/CSEEJPES.2018.01460}
+}
+
+@article{Moutis:2021,
+  author  = {Moutis, Panayiotis and Alizadeh-Mousavi, Omid},
+  title   = {Digital Twin of Distribution Power Transformer for Real-Time Monitoring of Medium Voltage From Low Voltage Measurements},
+  journal = {IEEE Transactions on Power Delivery},
+  year    = {2021},
+  volume  = {36},
+  number  = {4},
+  pages   = {1952--1963},
+  doi     = {10.1109/TPWRD.2020.3017355}
+}
+
+@article{ArranoVargas:2023,
+  author  = {Arra{\~n}o-Vargas, Felipe and Konstantinou, Georgios},
+  title   = {Modular Design and Real-Time Simulators Toward Power System Digital Twins Implementation},
+  journal = {IEEE Transactions on Industrial Informatics},
+  year    = {2023},
+  volume  = {19},
+  number  = {1},
+  pages   = {52--61},
+  doi     = {10.1109/TII.2022.3178713}
+}
+
+@article{Park:2020,
+  author  = {Park, Hyang-A and Byeon, Gilsung and Son, Wanbin and Jo, Hyung-Chul and Kim, Jongyul and Kim, Sungshin},
+  title   = {Digital Twin for Operation of Microgrid: Optimal Scheduling in Virtual Space of Digital Twin},
+  journal = {Energies},
+  year    = {2020},
+  volume  = {13},
+  number  = {20},
+  pages   = {5504},
+  doi     = {10.3390/en13205504}
+}
+
+% ---------------------------------------------------------------------
+% Referencias adicionadas em 14/11/2026 para os Caps. 4 e 5
+% (fp variavel, dados diarios, metricas e testes estatisticos).
+% Metadados cadastrados de memoria: conferir no Crossref antes da versao final.
+% ---------------------------------------------------------------------
+
+% VERIFICAR: edicao/ano vigente
+@manual{ABNT:NBR16149,
+  author       = {{Associa{\c c}{\~a}o Brasileira de Normas T{\'e}cnicas}},
+  title        = {{ABNT NBR} 16149: Sistemas fotovoltaicos ({FV}) -- Caracter{\'i}sticas da interface de conex{\~a}o com a rede el{\'e}trica de distribui{\c c}{\~a}o},
+  organization = {ABNT},
+  address      = {Rio de Janeiro},
+  year         = {2013}
+}
+
+% VERIFICAR: titulo exato do conjunto de dados no portal
+@misc{ANEEL:BDGD,
+  author        = {{Ag{\^e}ncia Nacional de Energia El{\'e}trica}},
+  title         = {Base de Dados Geogr{\'a}fica da Distribuidora ({BDGD}): Neoenergia Coelba, data-base 31/12/2025},
+  howpublished  = {Portal de Dados Abertos da ANEEL},
+  year          = {2026},
+  note          = {Arquivo Neoenergia\_Coelba\_47\_2025-12-31\_V11\_20260824-0935.gdb},
+  url           = {https://dadosabertos-aneel.opendata.arcgis.com},
+  urlaccessdate = {13 nov. 2026}
+}
+
+@misc{JRC:PVGIS,
+  author        = {{European Commission, Joint Research Centre}},
+  title         = {Photovoltaic Geographical Information System ({PVGIS}) 5.3},
+  year          = {2024},
+  url           = {https://re.jrc.ec.europa.eu/pvg_tools/},
+  urlaccessdate = {13 nov. 2026}
+}
+
+% VERIFICAR
+@article{Hansen:2021,
+  author  = {Hansen, Nikolaus and Auger, Anne and Ros, Raymond and Mersmann, Olaf and Tu{\v s}ar, Tea and Brockhoff, Dimo},
+  title   = {{COCO}: a platform for comparing continuous optimizers in a black-box setting},
+  journal = {Optimization Methods and Software},
+  year    = {2021},
+  volume  = {36},
+  number  = {1},
+  pages   = {114--144},
+  doi     = {10.1080/10556788.2020.1808977}
+}
+
+% VERIFICAR
+@article{Wilcoxon:1945,
+  author  = {Wilcoxon, Frank},
+  title   = {Individual Comparisons by Ranking Methods},
+  journal = {Biometrics Bulletin},
+  year    = {1945},
+  volume  = {1},
+  number  = {6},
+  pages   = {80--83},
+  doi     = {10.2307/3001968}
+}
+
+% VERIFICAR
+@article{Friedman:1937,
+  author  = {Friedman, Milton},
+  title   = {The Use of Ranks to Avoid the Assumption of Normality Implicit in the Analysis of Variance},
+  journal = {Journal of the American Statistical Association},
+  year    = {1937},
+  volume  = {32},
+  number  = {200},
+  pages   = {675--701},
+  doi     = {10.1080/01621459.1937.10503522}
+}
+
+% VERIFICAR
+@article{Holm:1979,
+  author  = {Holm, Sture},
+  title   = {A Simple Sequentially Rejective Multiple Test Procedure},
+  journal = {Scandinavian Journal of Statistics},
+  year    = {1979},
+  volume  = {6},
+  number  = {2},
+  pages   = {65--70}
+}
+
+% VERIFICAR
+@article{Wilson:1927,
+  author  = {Wilson, Edwin B.},
+  title   = {Probable Inference, the Law of Succession, and Statistical Inference},
+  journal = {Journal of the American Statistical Association},
+  year    = {1927},
+  volume  = {22},
+  number  = {158},
+  pages   = {209--212},
+  doi     = {10.1080/01621459.1927.10502953}
+}
+
+% VERIFICAR
+@article{Audet:2006,
+  author  = {Audet, Charles and Dennis, John E., Jr.},
+  title   = {Mesh Adaptive Direct Search Algorithms for Constrained Optimization},
+  journal = {SIAM Journal on Optimization},
+  year    = {2006},
+  volume  = {17},
+  number  = {1},
+  pages   = {188--217},
+  doi     = {10.1137/040603371}
+}
+
+% VERIFICAR
+@article{Hooke:1961,
+  author  = {Hooke, Robert and Jeeves, T. A.},
+  title   = {``Direct Search'' Solution of Numerical and Statistical Problems},
+  journal = {Journal of the ACM},
+  year    = {1961},
+  volume  = {8},
+  number  = {2},
+  pages   = {212--229},
+  doi     = {10.1145/321062.321069}
+}
+
+% VERIFICAR
+@inproceedings{Muhlenbein:1992,
+  author    = {M{\"u}hlenbein, Heinz},
+  title     = {How Genetic Algorithms Really Work: Mutation and Hillclimbing},
+  booktitle = {Parallel Problem Solving from Nature 2},
+  editor    = {M{\"a}nner, R. and Manderick, B.},
+  publisher = {Elsevier},
+  address   = {Amsterdam},
+  year      = {1992},
+  pages     = {15--25}
+}
+
+% VERIFICAR
+@article{Mittal:2016,
+  author  = {Mittal, Nitin and Singh, Urvinder and Sohi, Balwinder Singh},
+  title   = {Modified Grey Wolf Optimizer for Global Engineering Optimization},
+  journal = {Applied Computational Intelligence and Soft Computing},
+  year    = {2016},
+  volume  = {2016},
+  pages   = {7950348},
+  doi     = {10.1155/2016/7950348}
 }

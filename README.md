@@ -19,7 +19,8 @@ O PDF abre direto no navegador pelo GitHub. Para ver o que mudou entre versões,
 ```
 .
 ├── ieee34_demo.ipynb   # notebook principal (OpenDSS + Python, simulador de GD, metaheurísticas)
-├── resultados_metaheuristicas/   # resultados salvos pela seção 8 (criada ao executar)
+├── resultados_metaheuristicas/   # resultados salvos pelas seções 8 e 9 (secao9/), criada ao executar
+├── dados/              # curva de carga (BDGD Coelba 2025) e curva FV (PVGIS, Igaporã-BA); ver dados/README.md
 ├── artigos/            # referências bibliográficas
 ├── latex/              # texto do TCC (abnTeX2 / classe CCEE-UFBA)
 ├── requirements.txt
@@ -56,6 +57,8 @@ Seções:
 6. Gráficos: topologia, perfil de tensão × distância, mapa da rede, perdas por linha
 7. **Simulador interativo de GD** (ipywidgets): até 2 geradores, varredura de potência (capacidade de hospedagem), busca do melhor local e perfil diário de 24 h
 8. **Alocação ótima de GD com metaheurísticas**: local e potência de 2 GDs (fp unitário) para minimizar perdas, com restrições de tensão, penetração e carregamento; comparação de PSO, GA, DE, GWO, WOA, ABC, CSA e TLBO com a busca aleatória (30 execuções × 3000 avaliações), ótimo de referência por busca exaustiva nas barras, gráficos de convergência, dispersão e taxa de sucesso
+9. **Ajuste de parâmetros com fp variável** (DE, GA e GWO): o fp de cada GD vira variável (0,90 fornecendo a 0,90 absorvendo, NBR 16149), com novo ótimo de referência; sensibilidade um parâmetro por vez, grades 2D (F × CR do DE e σ × m do GA), comparação padrão × ajustado em sementes novas (Wilcoxon, Friedman com pós-teste de Holm, IC de Wilson) e validação no problema da seção 8. Os resultados (cerca de 1300 execuções) ficam em `resultados_metaheuristicas/secao9/`
+10. **Estudo diário (24 h)**: as GDs viram FV (curva PVGIS de Igaporã-BA) e a carga segue a curva do alimentador rural IGP09V2 (BDGD Coelba 2025), com reguladores evoluindo hora a hora. As soluções do snapshot (seções 8 e 9) são testadas num dia útil típico e num domingo de céu claro, e o DE reotimiza local, kWp e fp para o dia inteiro, com a restrição de não criar nem agravar violações. Os resultados ficam em `resultados_metaheuristicas/secao10/`
 
 ## Como executar
 

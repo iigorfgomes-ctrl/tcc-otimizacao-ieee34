@@ -1,7 +1,7 @@
 \chapter{Fundamentação Teórica}
 \label{cap:fundamentacao}
 
-Este capítulo apresenta os fundamentos teóricos que sustentam a metodologia descrita no Capítulo~\ref{cap:metodologia}. Inicialmente, são abordadas as características das redes de distribuição e os métodos de solução do fluxo de potência, com ênfase no algoritmo empregado pelo \ac{OpenDSS}. Em seguida, são descritos os modelos de carga, de \ac{GD} e de reguladores de tensão, bem como o efeito da \ac{GD} sobre as perdas e o perfil de tensão. Por fim, são apresentados os conceitos de otimização com restrições, as oito metaheurísticas comparadas e as ferramentas computacionais utilizadas.
+Este capítulo apresenta os fundamentos teóricos que sustentam a metodologia descrita no Capítulo~\ref{cap:metodologia}. Inicialmente, são abordadas as características das redes de distribuição e os métodos de solução do fluxo de potência, com ênfase no algoritmo empregado pelo \ac{OpenDSS}. Em seguida, são descritos os modelos de carga, de \ac{GD} e de reguladores de tensão, bem como o efeito da \ac{GD} sobre as perdas e o perfil de tensão. Por fim, são apresentados os conceitos de otimização com restrições, as oito metaheurísticas comparadas, os fundamentos da avaliação experimental de algoritmos estocásticos, a simulação de séries temporais e as ferramentas computacionais utilizadas.
 
 % =====================================================================
 \section{Sistemas de Distribuição de Energia Elétrica}
@@ -57,12 +57,12 @@ A Eq.~\eqref{eq:distflow-v} explicita o mecanismo pelo qual uma injeção local 
 \subsection{Método de solução do OpenDSS}
 \label{subsec:ft-opendss-solucao}
 
-O \ac{OpenDSS} representa o circuito por elementos de transporte de energia (\textit{power delivery}), como linhas, transformadores e capacitores, que contribuem apenas para a matriz de admitâncias do sistema, e por elementos de conversão de energia (\textit{power conversion}), como cargas e geradores, cujo comportamento não linear é representado por correntes de compensação injetadas na rede \cite{Dugan:2020}. Assim, o problema é posto na forma
+O \ac{OpenDSS} representa o circuito por elementos de transporte de energia (\textit{power delivery}), como linhas, transformadores e capacitores, que contribuem apenas para a matriz de admitâncias do sistema, e por elementos de conversão de energia (\textit{power conversion}), como cargas e geradores, cujo comportamento não linear é representado por correntes de compensação injetadas na rede \cite{Dugan:2017,Dugan:2022}. Assim, o problema é posto na forma
 \begin{equation}
 	\label{eq:opendss-sistema}
 	\mathbf{Y}\sub{sys}\, \mathbf{V} = \mathbf{I}\sub{inj}(\mathbf{V}),
 \end{equation}
-em que $\mathbf{Y}\sub{sys}$ inclui as admitâncias primitivas de todos os elementos e uma parcela linear das cargas, e $\mathbf{I}\sub{inj}(\mathbf{V})$ reúne as correntes de compensação dos elementos de conversão. O método padrão (\textit{normal}) resolve a Eq.~\eqref{eq:opendss-sistema} por iteração de ponto fixo,
+em que $\mathbf{Y}\sub{sys}$ inclui as admitâncias primitivas de todos os elementos e uma parcela linear das cargas, e $\mathbf{I}\sub{inj}(\mathbf{V})$ reúne as correntes de compensação dos elementos de conversão. O método padrão (\textit{normal}) resolve a Eq.~\eqref{eq:opendss-sistema} por iteração de ponto fixo \cite{Dugan:2017},
 \begin{equation}
 	\label{eq:opendss-iteracao}
 	\mathbf{V}^{(\kappa+1)} = \mathbf{Y}\sub{sys}^{-1}\, \mathbf{I}\sub{inj}\!\left(\mathbf{V}^{(\kappa)}\right),
@@ -73,7 +73,7 @@ utilizando a fatoração esparsa de $\mathbf{Y}\sub{sys}$, que permanece constan
 	\max_{n \in \mathcal{N}} \frac{\left|V_n^{(\kappa+1)} - V_n^{(\kappa)}\right|}{V_{n}^{\mathrm{base}}} < \varepsilon.
 \end{equation}
 
-Elementos de controle, como os reguladores de tensão, atuam em um laço externo: após a convergência do fluxo de potência, cada controle verifica sua condição de atuação e, havendo mudança de estado (por exemplo, de \textit{tap}), o fluxo é novamente resolvido, até que nenhum controle altere seu estado ou se atinja o número máximo de iterações de controle \cite{Dugan:2020}. Como o estado final dos controles depende da condição inicial, uma sequência de soluções com dados diferentes pode conduzir a posições de \textit{tap} distintas para um mesmo ponto de operação, aspecto tratado na implementação descrita na Seção~\ref{subsec:met-arquitetura}.
+Elementos de controle, como os reguladores de tensão, atuam em um laço externo: após a convergência do fluxo de potência, cada controle verifica sua condição de atuação e, havendo mudança de estado (por exemplo, de \textit{tap}), o fluxo é novamente resolvido, até que nenhum controle altere seu estado ou se atinja o número máximo de iterações de controle \cite{Dugan:2022}. Como o estado final dos controles depende da condição inicial, uma sequência de soluções com dados diferentes pode conduzir a posições de \textit{tap} distintas para um mesmo ponto de operação, aspecto tratado na implementação descrita na Seção~\ref{subsec:met-arquitetura}.
 
 % =====================================================================
 \section{Modelos de Carga}
@@ -91,7 +91,7 @@ em que $P_0$ e $Q_0$ são as potências na tensão nominal $|V_0|$. Os casos par
 	P = P_0 \left[ a_Z \left(\frac{|V|}{|V_0|}\right)^{2} + a_I \frac{|V|}{|V_0|} + a_P \right], \qquad a_Z + a_I + a_P = 1.
 \end{equation}
 
-No \ac{OpenDSS}, esses comportamentos são selecionados pelo parâmetro \texttt{model} das cargas, conforme a Tab.~\ref{tab:modelos-carga}. Para evitar problemas de convergência em condições de tensão muito baixa, o simulador converte automaticamente as cargas de potência constante em impedância constante quando a tensão sai de uma faixa predefinida \cite{Dugan:2020}.
+No \ac{OpenDSS}, esses comportamentos são selecionados pelo parâmetro \texttt{model} das cargas, conforme a Tab.~\ref{tab:modelos-carga}. Para evitar problemas de convergência em condições de tensão muito baixa, o simulador converte automaticamente as cargas de potência constante em impedância constante quando a tensão sai de uma faixa predefinida \cite{Dugan:2022}.
 
 % =====================================================================
 \section{Modelo de Geração Distribuída e Reguladores de Tensão}
@@ -105,7 +105,14 @@ Para estudos em regime permanente, unidades de \ac{GD} baseadas em inversores s�
 	\label{eq:gerador-pq}
 	I_{\mathrm{GD}} = \left(\frac{S_{\mathrm{GD}}}{V}\right)^{*} = \frac{P_{\mathrm{GD}} - \iu Q_{\mathrm{GD}}}{V^{*}},
 \end{equation}
-recalculada a cada iteração da Eq.~\eqref{eq:opendss-iteracao}. Com fator de potência unitário, tem-se $Q_{\mathrm{GD}} = P_{\mathrm{GD}}\tan(\arccos \mathrm{fp}) = 0$, isto é, a unidade injeta apenas potência ativa. Esse modo de operação corresponde ao padrão de fábrica de grande parte dos inversores fotovoltaicos, embora a norma IEEE 1547 preveja modos de controle de reativos, como fator de potência fixo e \textit{volt-var}, que podem ser exigidos pela distribuidora \cite{IEEE:1547-2018}.
+recalculada a cada iteração da Eq.~\eqref{eq:opendss-iteracao}. No modo de fator de potência constante, a potência reativa acompanha a ativa,
+\begin{equation}
+	\label{eq:gd-q}
+	Q_{\mathrm{GD}} = P_{\mathrm{GD}} \tan\varphi, \qquad |\tan\varphi| \leq \tan(\arccos \mathrm{fp}\sub{min}),
+\end{equation}
+em que o sinal de $\tan\varphi$ indica o sentido do reativo: positivo quando a unidade fornece potência reativa à rede (operação sobre-excitada, ou capacitiva) e negativo quando a absorve (subexcitada, ou indutiva). Com fator de potência unitário, $Q_{\mathrm{GD}} = 0$ e a unidade injeta apenas potência ativa, modo que corresponde ao padrão de fábrica de grande parte dos inversores fotovoltaicos. A norma IEEE 1547 prevê, além do fator de potência fixo, modos como \textit{volt-var} e potência reativa constante \cite{IEEE:1547-2018}, e a NBR 16149 exige que inversores acima de 6\kW{} possam operar com fator de potência ajustável de 0,90 indutivo a 0,90 capacitivo, o que corresponde a $|\tan\varphi| \leq 0{,}484$ \cite{ABNT:NBR16149}. A parametrização por $\tan\varphi$ é preferível à do próprio fator de potência em problemas de otimização, pois varia continuamente entre absorção e fornecimento, ao passo que o fator de potência vale 1 nos dois sentidos e perde a informação do sinal.
+
+Em uma usina fotovoltaica, a potência ativa disponível em cada instante é proporcional à irradiância no plano dos módulos e, descontadas as perdas do sistema, pode ser escrita como $P_{\mathrm{GD}}(h) = P\sub{inst}\, g(h)$, em que $P\sub{inst}$ é a potência instalada, em kWp, e $g(h)$ é a produção por unidade de potência instalada no instante $h$, em kW/kWp. A curva $g(h)$ depende do local, da orientação dos módulos e das condições do céu, e é usualmente obtida de séries de irradiância medidas ou estimadas por satélite \cite{JRC:PVGIS}.
 
 \subsection{Reguladores de tensão}
 \label{subsec:ft-reguladores}
@@ -129,6 +136,8 @@ em que $R'$ e $X'$ são os ajustes do compensador, em volts. O \textit{tap} é a
 
 \subsection{Perdas ativas}
 \label{subsec:ft-perdas}
+
+A redução de perdas é um objetivo de relevância prática: em 2025, as perdas de energia elétrica no Brasil somaram 115,4\unid{TWh}, cerca de 14,7\,\% da oferta interna de 783,3\unid{TWh} \cite{EPE:2026}. Esse montante agrega perdas técnicas e não técnicas, da transmissão e da distribuição; o presente trabalho trata apenas das perdas técnicas, isto é, da energia dissipada nos condutores e transformadores do alimentador.
 
 As perdas ativas de um alimentador correspondem à soma das perdas por efeito Joule em seus ramos, ou, equivalentemente, à parte real da soma das potências injetadas em todas as barras:
 \begin{equation}
@@ -162,7 +171,7 @@ Considerando-se o sistema de duas barras da Fig.~\ref{fig:duas-barras}, no qual 
 	\label{eq:delta-v}
 	\Delta V = |V_2| - |V_1| \approx \frac{R\,P + X\,Q}{|V_2|}.
 \end{equation}
-Em redes de distribuição, nas quais $R$ é comparável ou superior a $X$, a injeção de potência ativa é a principal causa de elevação de tensão, e a absorção de reativos ($Q < 0$) é um meio de mitigá-la. A Eq.~\eqref{eq:delta-v} também mostra que o efeito é tanto maior quanto mais distante eletricamente da subestação estiver a unidade, isto é, quanto maior a impedância acumulada até o ponto de conexão.
+Em redes de distribuição, nas quais $R$ é comparável ou superior a $X$, a injeção de potência ativa é a principal causa de elevação de tensão, e a absorção de reativos ($Q < 0$) é um meio de mitigá-la. Essa mitigação não é gratuita: o reativo absorvido passa a ser suprido pela rede, o que aumenta a corrente nos ramos e, pela Eq.~\eqref{eq:perdas}, as perdas. Existe, portanto, um compromisso entre a potência ativa que pode ser injetada sem violar o limite de tensão e as perdas associadas ao reativo necessário para viabilizá-la. A Eq.~\eqref{eq:delta-v} também mostra que o efeito é tanto maior quanto mais distante eletricamente da subestação estiver a unidade, isto é, quanto maior a impedância acumulada até o ponto de conexão.
 
 \begin{figure}[htb]
 	\caption{\label{fig:duas-barras}Sistema de duas barras com geração distribuída.}
@@ -277,7 +286,7 @@ O \ac{GWO} modela a hierarquia e a caça de uma alcateia \cite{Mirjalili:2014}. 
 	\vetor{y}_\ell = \vetor{x}_\ell - \vetor{A}_\ell \odot \vetor{d}_\ell, \qquad
 	\vetor{x}_i^{t+1} = \frac{\vetor{y}_\alpha + \vetor{y}_\beta + \vetor{y}_\delta}{3},
 \end{equation}
-com $\vetor{A} = 2a\,\vetor{r}_1 - a$ e $\vetor{C} = 2\vetor{r}_2$. O parâmetro $a$ decresce linearmente de 2 a 0; enquanto $|A| > 1$ predomina a exploração e, quando $|A| < 1$, os lobos convergem para a presa.
+com $\vetor{A} = 2a\,\vetor{r}_1 - a$ e $\vetor{C} = 2\vetor{r}_2$. O parâmetro $a$ decresce linearmente de 2 a 0; enquanto $|A| > 1$ predomina a exploração e, quando $|A| < 1$, os lobos convergem para a presa. Como o perfil de decaimento de $a$ define a transição entre exploração e intensificação, foram propostas variantes não lineares, como a de \citeonline{Mittal:2016}, em que $a$ decai de forma quadrática e permanece elevado por mais tempo no início da busca.
 
 \subsection{Algoritmo de Otimização da Baleia (WOA)}
 \label{subsec:ft-woa}
@@ -336,13 +345,59 @@ Na fase do aluno, cada aluno interage com outro aluno $k$ sorteado:
 Em ambas as fases, a nova solução é aceita somente se melhorar a função objetivo, de modo que cada aluno consome duas avaliações por iteração.
 
 % =====================================================================
+\section{Avaliação Experimental de Algoritmos Estocásticos}
+\label{sec:ft-avaliacao}
+
+Como as metaheurísticas empregam números aleatórios, duas execuções do mesmo algoritmo no mesmo problema produzem, em geral, resultados diferentes. O desempenho de um algoritmo é, portanto, uma variável aleatória, e sua avaliação requer múltiplas execuções independentes e ferramentas estatísticas \cite{Derrac:2011}.
+
+\subsection{Medidas de desempenho}
+\label{subsec:ft-medidas}
+
+Duas dimensões do desempenho são usualmente distinguidas: a qualidade da solução obtida com um orçamento fixo de avaliações e o esforço necessário para atingir uma qualidade especificada. A segunda é a adotada na plataforma COCO \cite{Hansen:2021}, que define um valor-alvo $f\sub{alvo}$ e registra o número de avaliações gastas até atingi-lo. Como algumas execuções podem não atingir o alvo dentro do orçamento, a plataforma emprega o tempo esperado de execução,
+\begin{equation}
+	\label{eq:ert-ft}
+	\mathrm{ERT}(f\sub{alvo}) = \frac{\text{total de avaliações gastas em todas as execuções}}{\text{número de execuções que atingiram } f\sub{alvo}},
+\end{equation}
+que estima o número médio de avaliações necessárias para atingir o alvo caso o algoritmo seja reiniciado de forma independente a cada falha. O \ac{ERT} penaliza, em uma única medida, a lentidão das execuções bem-sucedidas e a frequência das malsucedidas.
+
+\subsection{Ajuste de parâmetros}
+\label{subsec:ft-ajuste}
+
+O desempenho de uma metaheurística depende de seus parâmetros, como o tamanho da população e as intensidades de mutação e cruzamento. O ajuste pode ser feito variando um parâmetro por vez, com os demais fixos, o que revela o efeito isolado de cada um, mas não as interações entre eles; ou por planejamentos fatoriais, que testam combinações de valores ao custo de um número de configurações que cresce exponencialmente com o número de parâmetros. Em ambos os casos, a configuração escolhida é aquela com melhor desempenho estimado em um número finito de execuções. Se o mesmo conjunto de execuções for usado para escolher e para avaliar a configuração, a estimativa é enviesada de forma otimista: entre muitas configurações de desempenho semelhante, tende a ser escolhida a que foi favorecida pelo acaso, fenômeno conhecido como maldição do vencedor (\textit{winner's curse}). Analogamente à separação entre dados de treinamento e de teste em aprendizado de máquina, a estimativa não enviesada exige que a configuração escolhida seja avaliada em execuções independentes, com sementes do gerador de números aleatórios não utilizadas na escolha.
+
+\subsection{Testes estatísticos não paramétricos}
+\label{subsec:ft-testes}
+
+Como a distribuição dos resultados de algoritmos estocásticos raramente é normal, com frequência assimétrica e com valores discrepantes, recomendam-se testes não paramétricos, baseados em postos \cite{Derrac:2011}. Para comparar duas configurações executadas com as mesmas $R$ sementes, emprega-se o teste de Wilcoxon pareado \cite{Wilcoxon:1945}. Sendo $d_r$ a diferença entre os resultados da execução $r$ nas duas configurações, as diferenças não nulas são ordenadas pelo valor absoluto, e a estatística
+\begin{equation}
+	\label{eq:wilcoxon}
+	W^{+} = \sum_{r:\, d_r > 0} \mathrm{posto}\left(|d_r|\right)
+\end{equation}
+é comparada à sua distribuição sob a hipótese nula de que as diferenças são simétricas em torno de zero.
+
+Para comparar $k \geq 3$ algoritmos sobre os mesmos $R$ casos, emprega-se o teste de Friedman \cite{Friedman:1937}. Em cada caso, os algoritmos são ordenados, e $\bar{R}_j$ denota o posto médio do algoritmo $j$. A estatística
+\begin{equation}
+	\label{eq:friedman}
+	\chi^2_F = \frac{12R}{k(k+1)}\left[\sum_{j=1}^{k} \bar{R}_j^{\,2} - \frac{k(k+1)^2}{4}\right]
+\end{equation}
+segue aproximadamente a distribuição qui-quadrado com $k - 1$ graus de liberdade sob a hipótese nula de desempenho equivalente. Rejeitada essa hipótese, os pares de algoritmos são comparados por um pós-teste. Como a realização de $m$ testes simultâneos aumenta a probabilidade de ao menos uma falsa rejeição, os valores-$p$ são corrigidos pelo procedimento de Holm \cite{Holm:1979}: ordenados de forma crescente, $p_{(1)} \leq \cdots \leq p_{(m)}$, rejeitam-se sucessivamente as hipóteses enquanto $p_{(i)} \leq \alpha/(m - i + 1)$.
+
+Por fim, as taxas de sucesso são proporções estimadas a partir de $R$ execuções e devem ser acompanhadas de intervalos de confiança. O intervalo de Wilson \cite{Wilson:1927}, apresentado na Eq.~\eqref{eq:wilson}, é preferível ao intervalo normal usual por manter a cobertura nominal mesmo com proporções próximas de 0 ou 1 e amostras pequenas.
+
+% =====================================================================
+\section{Simulação de Séries Temporais}
+\label{sec:ft-series}
+
+Os estudos em regime permanente consideram um único ponto de operação, em geral a carga máxima. Em redes com geração fotovoltaica, entretanto, a demanda e a geração variam ao longo do dia de forma não coincidente, e a condição mais severa para cada critério ocorre em instantes diferentes: as perdas e a subtensão tendem a ser máximas no pico de carga, enquanto a sobretensão e o fluxo reverso tendem a ser máximos com carga leve e geração elevada. A simulação de séries temporais quase estática representa essa variação por uma sequência de soluções de fluxo de potência, uma para cada intervalo de tempo, com as cargas e as gerações definidas por curvas, e com o estado dos elementos de controle, como os \textit{taps} dos reguladores, transferido de um intervalo para o seguinte \cite{Dugan:2022}. Cada solução é estática, de modo que a dinâmica elétrica é desprezada, mas a evolução dos controles discretos ao longo do tempo é preservada. No \ac{OpenDSS}, essa simulação é disponibilizada pelos modos diário e anual, com as cargas associadas a curvas (\texttt{LoadShape}), e pode ser reproduzida por meio de um multiplicador global aplicado às cargas em cada intervalo.
+
+% =====================================================================
 \section{Ferramentas Computacionais}
 \label{sec:ft-ferramentas}
 
 \subsection{OpenDSS}
 \label{subsec:ft-opendss}
 
-O \ac{OpenDSS} é um simulador de sistemas de distribuição desenvolvido pelo \ac{EPRI} e disponibilizado como software livre \cite{Dugan:2020}. Foi concebido para dar suporte a estudos de integração de \ac{GD}, eficiência energética e redes inteligentes, oferecendo modos de solução em regime permanente (\textit{snapshot}), séries temporais quase estáticas, curto-circuito e análise harmônica \cite{Dugan:2020}. Os circuitos são descritos por uma linguagem de comandos textual (por exemplo, \texttt{new}, \texttt{edit}, \texttt{solve}), e o motor de cálculo é acessível por meio de uma interface \ac{COM} ou de uma biblioteca dinâmica (\ac{DLL}), o que permite controlá-lo a partir de linguagens externas.
+O \ac{OpenDSS} é um simulador de sistemas de distribuição desenvolvido pelo \ac{EPRI} e disponibilizado como software livre \cite{Dugan:2022}. Foi concebido para dar suporte a estudos de integração de \ac{GD}, eficiência energética e redes inteligentes, oferecendo modos de solução em regime permanente (\textit{snapshot}), séries temporais quase estáticas, curto-circuito e análise harmônica \cite{Dugan:2022}. Os circuitos são descritos por uma linguagem de comandos textual (por exemplo, \texttt{new}, \texttt{edit}, \texttt{solve}), e o motor de cálculo é acessível por meio de uma interface \ac{COM} ou de uma biblioteca dinâmica (\ac{DLL}), o que permite controlá-lo a partir de linguagens externas.
 
 \subsection{Interfaces Python}
 \label{subsec:ft-python}

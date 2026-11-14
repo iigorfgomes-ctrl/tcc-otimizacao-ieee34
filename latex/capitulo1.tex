@@ -1,12 +1,12 @@
 \chapter{Objetivos}
 \label{cap:objetivos}
 
-A crescente inserção de \ac{GD} nas redes de distribuição, impulsionada pelo marco legal da micro e minigeração distribuída \cite{Brasil:Lei14300}, altera o comportamento tradicionalmente radial e unidirecional dos alimentadores. Dependendo do ponto de conexão e da potência instalada, a \ac{GD} pode reduzir as perdas técnicas e melhorar o perfil de tensão ou, ao contrário, provocar sobretensões, fluxo reverso e sobrecarga de equipamentos \cite{Qamar:2023,Felber:2024}. A escolha do local e da potência das unidades geradoras constitui, portanto, um problema de otimização combinatória e não linear, cuja solução exige a avaliação repetida do fluxo de potência da rede. Neste contexto, são estabelecidos os objetivos apresentados a seguir.
+A crescente inserção de \ac{GD} nas redes de distribuição, impulsionada pelo marco legal da micro e minigeração distribuída \cite{Brasil:Lei14300}, que já soma 45\unid{GW} instalados no país \cite{EPE:2026}, altera o comportamento tradicionalmente radial e unidirecional dos alimentadores. Dependendo do ponto de conexão e da potência instalada, a \ac{GD} pode reduzir as perdas técnicas e melhorar o perfil de tensão ou, ao contrário, provocar sobretensões, fluxo reverso e sobrecarga de equipamentos \cite{Qamar:2023,Felber:2024}. A escolha do local e da potência das unidades geradoras constitui, portanto, um problema de otimização combinatória e não linear, cuja solução exige a avaliação repetida do fluxo de potência da rede. Neste contexto, são estabelecidos os objetivos apresentados a seguir.
 
 \section{Objetivo Geral}
 \label{sec:objetivo-geral}
 
-Desenvolver e validar uma metodologia computacional, baseada na integração entre a linguagem Python e o simulador \ac{OpenDSS} por meio da biblioteca \textit{py-dss-interface}, para a determinação da localização e da potência ótimas de unidades de \ac{GD} no alimentador de teste IEEE 34 barras, com o objetivo de minimizar as perdas ativas de distribuição sob restrições de tensão, carregamento e penetração, comparando o desempenho de diferentes técnicas metaheurísticas em relação a um ótimo de referência obtido por busca exaustiva.
+Desenvolver e validar uma metodologia computacional, baseada na integração entre a linguagem Python e o simulador \ac{OpenDSS} por meio da biblioteca \textit{py-dss-interface}, para a determinação da localização, da potência e do fator de potência ótimos de unidades de \ac{GD} no alimentador de teste IEEE 34 barras, com o objetivo de minimizar as perdas ativas de distribuição sob restrições de tensão, carregamento e penetração, comparando o desempenho de diferentes técnicas metaheurísticas em relação a ótimos de referência obtidos por busca exaustiva e verificando a validade das soluções ao longo de um dia de operação, com dados reais de carga e de geração fotovoltaica.
 
 \section{Objetivos Específicos}
 \label{sec:objetivos-especificos}
@@ -18,17 +18,21 @@ Para que o objetivo geral seja alcançado, são definidos os seguintes objetivos
 
 	\item Modelar o alimentador IEEE 34 barras \cite{Kersting:1991} no \ac{OpenDSS}, caracterizando suas cargas, linhas, transformadores e reguladores de tensão, e estabelecer o caso base de referência (perdas, perfil de tensão e carregamento dos ramos);
 
-	\item Caracterizar o modelo de \ac{GD} a ser empregado (gerador trifásico de potência constante e fator de potência unitário) e identificar o conjunto de barras trifásicas candidatas à conexão;
+	\item Caracterizar o modelo de \ac{GD} a ser empregado (gerador trifásico de potência constante, com fator de potência unitário ou ajustável na faixa da ABNT NBR 16149 \cite{ABNT:NBR16149}, e usina fotovoltaica com geração horária) e identificar o conjunto de barras trifásicas candidatas à conexão;
 
-	\item Formular matematicamente o problema de alocação ótima de \ac{GD}, definindo as variáveis de decisão, a função objetivo de perdas ativas e o tratamento das restrições de tensão, carregamento de linhas e transformadores e penetração máxima por meio de funções de penalidade;
+	\item Formular matematicamente o problema de alocação ótima de \ac{GD}, definindo as variáveis de decisão, a função objetivo de perdas ativas e o tratamento das restrições de tensão, carregamento de linhas e transformadores e penetração máxima por meio de funções de penalidade, nas versões com fator de potência unitário e variável;
 
 	\item Implementar, em Python, uma rotina de avaliação determinística da função objetivo integrada ao \ac{OpenDSS} via \textit{py-dss-interface}, contemplando a restauração dos \textit{taps} dos reguladores, o reaproveitamento de soluções já avaliadas e o controle do orçamento de avaliações;
 
 	\item Implementar oito metaheurísticas --- \ac{PSO}, \ac{GA}, \ac{DE}, \ac{GWO}, \ac{WOA}, \ac{ABC}, \ac{CSA} e \ac{TLBO} --- e a busca aleatória como referência mínima, todas sob a mesma codificação e o mesmo número de avaliações do fluxo de potência;
 
-	\item Obter um ótimo de referência para o problema por meio da enumeração de todas as combinações de barras candidatas, associada à otimização local das potências;
+	\item Obter ótimos de referência para os problemas com fator de potência unitário e variável por meio da enumeração de todas as combinações de barras candidatas, associada à otimização local das potências e do reativo;
 
-	\item Analisar estatisticamente o desempenho dos algoritmos, em múltiplas execuções independentes, quanto à qualidade da solução, à dispersão dos resultados, à taxa de sucesso, à velocidade de convergência e ao custo computacional;
+	\item Analisar estatisticamente o desempenho dos algoritmos, em múltiplas execuções independentes, quanto à qualidade da solução, à dispersão dos resultados, à taxa de sucesso, à velocidade de convergência e ao custo computacional, com o apoio de testes não paramétricos;
+
+	\item Investigar a influência dos parâmetros dos algoritmos de melhor desempenho no problema com fator de potência variável e validar o ajuste obtido em execuções independentes daquelas usadas para obtê-lo;
+
+	\item Construir curvas horárias de carga e de geração fotovoltaica representativas de um alimentador rural do interior da Bahia, a partir da \ac{BDGD} e do PVGIS, e avaliar as soluções obtidas ao longo de dias típico e crítico, reotimizando a alocação para o dia inteiro;
 
 	\item Validar as soluções obtidas por meio da verificação de factibilidade técnica (perfil de tensão, carregamento dos ramos e penetração) e da comparação com o caso base e com o ótimo de referência.
 \end{enumerate}

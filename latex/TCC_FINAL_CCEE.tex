@@ -13,7 +13,7 @@
 % ---
 % Informações de dados para CAPA e FOLHA DE ROSTO
 % -------------------------------------------------------------------------------
-\titulo{Alocação Ótima de Geração Distribuída no Alimentador IEEE 34 Barras via OpenDSS e Metaheurísticas}
+\titulo{Alocação Ótima de Geração Distribuída com Controle de Potência Reativa no Alimentador IEEE 34 Barras: Metaheurísticas e Avaliação Diária}
 \autor{Igor Ferreira Gomes da Silva}
 \orientador{Orientador(a): Prof. Dr. Edmar Egídio Purcino de Souza}
 %\coorientador{Coorientador(a): Prof. Dr. Y} % Comente se nao existir.
@@ -46,7 +46,13 @@
 \usetikzlibrary{shapes.geometric,arrows.meta,positioning,fit,calc}
 \usepackage{listings}
 \lstset{basicstyle=\ttfamily\footnotesize, breaklines=true, frame=single,
-	numbers=left, numberstyle=\tiny, showstringspaces=false, columns=fullflexible}
+	numbers=left, numberstyle=\tiny, showstringspaces=false, columns=fullflexible,
+	inputencoding=utf8, extendedchars=true,
+	literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+		{Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+		{â}{{\^a}}1 {ê}{{\^e}}1 {ô}{{\^o}}1 {Â}{{\^A}}1 {Ê}{{\^E}}1 {Ô}{{\^O}}1
+		{ã}{{\~a}}1 {õ}{{\~o}}1 {Ã}{{\~A}}1 {Õ}{{\~O}}1
+		{à}{{\`a}}1 {À}{{\`A}}1 {ç}{{\c c}}1 {Ç}{{\c C}}1 {ü}{{\"u}}1}
 \renewcommand{\lstlistingname}{Listagem}
 
 \input{./Auxiliares/cabecalho.tex}

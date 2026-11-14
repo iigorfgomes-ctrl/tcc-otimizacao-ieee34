@@ -1,15 +1,388 @@
 \chapter{Desenvolvimento}
-Aqui você inicia o texto do quinto capítulo...
+\label{cap:desenvolvimento}
 
-Um exemplo de equação
+Este capítulo descreve a implementação e a execução dos três estudos apresentados na Seção~\ref{subsec:met-estudos}. Inicialmente, são relatadas a verificação do modelo e a construção de um avaliador determinístico da função objetivo, comum a todos os estudos. Em seguida, para cada estudo, são apresentadas a formulação do problema, as decisões de modelagem e o protocolo experimental. Os resultados correspondentes são apresentados e discutidos no Capítulo~\ref{cap:resultados}.
 
+% =====================================================================
+\section{Verificação do Modelo e das Interfaces}
+\label{sec:dev-verificacao}
+
+Antes da etapa de otimização, o caso base foi resolvido com três interfaces Python distintas para o \ac{OpenDSS}: \textit{py-dss-interface}, OpenDSSDirect.py e dss-python. Em cada uma, o circuito foi compilado e resolvido cinco vezes, e foram comparados as perdas totais, a tensão mínima e o tempo médio de compilação e solução. Os resultados, apresentados na Tab.~\ref{tab:verificacao-interfaces}, são idênticos até a sexta casa decimal da tensão e diferem em menos de $10^{-4}$\unid{W} nas perdas. Como o \textit{py-dss-interface} utiliza a \ac{DLL} oficial do \ac{EPRI}, e as outras duas interfaces, a implementação alternativa DSS C-API (Tab.~\ref{tab:interfaces}), a concordância confirma que a modelagem é consistente e independe do motor de cálculo. Os tempos são semelhantes, da ordem de 10 a 12\unid{ms} por compilação e solução; optou-se pelo \textit{py-dss-interface} pela organização de sua \ac{API} em módulos correspondentes aos elementos do circuito.
+
+\begin{table}[htb]
+	\IBGEtab{%
+		\caption{Verificação cruzada do caso base com três interfaces Python para o OpenDSS.}%
+		\label{tab:verificacao-interfaces}
+	}{%
+		\begin{tabular}{lccc}
+			\toprule
+			\textbf{Interface} & \textbf{Perdas (kW)} & \textbf{$V\sub{min}$ (pu)} & \textbf{Tempo médio (ms)} \\
+			\midrule
+			\textit{py-dss-interface} & 273,507057 & 0,923099 & 12,1 \\
+			OpenDSSDirect.py & 273,507057 & 0,923099 & 10,9 \\
+			dss-python & 273,507057 & 0,923099 & 10,0 \\
+			\bottomrule
+		\end{tabular}%
+	}{%
+		\fonte{Elaborado pelo autor.}%
+	}
+\end{table}
+
+Em paralelo, foi desenvolvido um simulador interativo, com controles gráficos no ambiente Jupyter, que permite posicionar até duas unidades de \ac{GD}, variar sua potência e observar o perfil de tensão, as perdas e o carregamento da rede. Essa ferramenta foi usada de forma exploratória para compreender o comportamento do alimentador antes da formulação dos problemas de otimização. Ela mostrou, por exemplo, que uma única unidade de 500\kW{} na barra 890 reduz as perdas do caso base de 273,5\kW{} para 118,5\kW{} e eleva a tensão mínima de 0,923\unid{pu} para 0,973\unid{pu}, e que a saída dos reguladores já se encontra em 1,05\unid{pu} no caso base, o que motivou a tolerância numérica adotada no limite superior de tensão (Seção~\ref{subsec:met-formulacao}).
+
+% =====================================================================
+\section{Avaliador Determinístico da Função Objetivo}
+\label{subsec:met-arquitetura}
+
+O código foi estruturado em camadas, conforme a Fig.~\ref{fig:arquitetura}. Na camada superior, cada metaheurística opera exclusivamente sobre vetores normalizados $\vetor{x} \in [0,1]^D$, sem conhecimento do sistema elétrico. Esses vetores são convertidos em uma solução física (barras, potências e, quando aplicável, razões $Q/P$) por uma função de decodificação e avaliados por uma função que interage com o \ac{OpenDSS}. Um objeto avaliador intermedeia todas as chamadas, contabilizando o orçamento de avaliações e registrando o histórico do melhor valor encontrado. A mesma estrutura atende aos três estudos: muda apenas a função de avaliação na camada inferior e a dimensão $D$.
+
+\begin{figure}[htb]
+	\caption{\label{fig:arquitetura}Arquitetura do script de otimização e sua integração com o OpenDSS.}
+	\begin{center}
+		\begin{tikzpicture}[
+			node distance=4mm and 6mm,
+			bloco/.style={rectangle, draw, thick, rounded corners, fill=gray!8,
+				text width=48mm, minimum height=9mm, align=center, font=\footnotesize},
+			seta/.style={-{Stealth[length=2mm]}, thick},
+			rot/.style={font=\scriptsize, midway, right}]
+			\node[bloco] (alg) {Metaheurística\\(PSO, GA, DE, GWO, WOA, ABC, CSA, TLBO)};
+			\node[bloco, below=of alg] (av) {\texttt{Avaliador}\\orçamento, histórico, melhor solução};
+			\node[bloco, below=of av] (dec) {\texttt{decodificar}\\$\vetor{x} \mapsto (b_k,\, P_k,\, \tan\varphi_k)$, $k = 1, 2$};
+			\node[bloco, below=of dec] (cache) {Cache de soluções\\(chave ordenada)};
+			\node[bloco, below=of cache] (aval) {\texttt{avaliar\_gd} (\textit{snapshot}) ou \texttt{avaliar\_dia} (24 h)\\edição das GDs, restauração dos \textit{taps}, cálculo de $f$};
+			\node[bloco, right=20mm of aval, text width=30mm, fill=gray!20] (dss) {\textit{py-dss-interface}\\$\updownarrow$\\OpenDSS (DLL)};
+			\draw[seta] (alg) -- node[rot]{$\vetor{X}$ (população)} (av);
+			\draw[seta] (av) -- (dec);
+			\draw[seta] (dec) -- (cache);
+			\draw[seta] (cache) -- node[rot]{solução inédita} (aval);
+			\draw[seta] ([yshift=2mm]aval.east) -- node[above, font=\scriptsize]{comandos} ([yshift=2mm]dss.west);
+			\draw[seta] ([yshift=-2mm]dss.west) -- node[below, font=\scriptsize]{$V$, perdas, $I$, $S$} ([yshift=-2mm]aval.east);
+			\draw[seta] (av.west) -- ++(-6mm,0) |- node[pos=0.25, left, font=\scriptsize]{$f(\vetor{X})$} (alg.west);
+		\end{tikzpicture}
+	\end{center}
+	\legend{Fonte: elaborado pelo autor.}
+\end{figure}
+
+A preparação do circuito é realizada uma única vez: o arquivo do alimentador é compilado, as $N\sub{GD}$ unidades de geração são criadas com potência nula e os \textit{taps} dos reguladores no caso base são armazenados. A partir daí, cada avaliação em regime permanente segue o procedimento sintetizado na Listagem~\ref{lst:avaliar}:
+
+\begin{enumerate}
+	\item as unidades de \ac{GD} são reposicionadas e redimensionadas por meio do comando \texttt{edit}, sem recompilação do circuito;
+	\item os \textit{taps} dos reguladores são restaurados aos valores do caso base;
+	\item o fluxo de potência é resolvido em modo \textit{snapshot}, com atuação dos controles dos reguladores;
+	\item são lidos o módulo das tensões em todos os nós, as perdas ativas totais, as correntes em todas as linhas e as potências aparentes em todos os terminais dos transformadores;
+	\item a função objetivo penalizada é calculada conforme a Seção~\ref{subsec:met-formulacao}.
+\end{enumerate}
+
+\begin{lstlisting}[language=Python, caption={Estrutura simplificada da função de avaliação.}, label={lst:avaliar}]
+def avaliar_gd(barras, kws, tans=(0.0, 0.0)):
+    for i, (b, kw, tg) in enumerate(zip(barras, kws, tans), 1):
+        dss.text(f"edit generator.GD{i} bus1={b}.1.2.3 "
+                 f"kv={KV[b]:.4f} kw={kw:.0f} kvar={kw*tg:.2f}")
+    for trafo, wdg, tap in TAPS_BASE:      # estado inicial fixo
+        dss.transformers.name = trafo
+        dss.transformers.wdg = wdg
+        dss.transformers.tap = tap
+    dss.solution.solve()
+    v = np.array(dss.circuit.buses_vmag_pu)
+    perdas = dss.circuit.losses[0] / 1000  # kW
+    carreg = carregamento_maximo()         # linhas e trafos
+    return penalizar(perdas, v, kws, carreg,
+                     dss.solution.converged)
+\end{lstlisting}
+
+A restauração dos \textit{taps} (passo 2) é essencial para a reprodutibilidade. Como o \ac{OpenDSS} preserva o estado dos reguladores entre soluções sucessivas, sem essa etapa o \textit{tap} resultante de uma avaliação se tornaria a condição inicial da avaliação seguinte, e uma mesma solução poderia apresentar perdas diferentes conforme a ordem em que fosse avaliada, o que introduziria ruído na função objetivo. Com a restauração, o resultado é equivalente ao da recompilação completa do circuito, porém com tempo de execução cerca de quatro vezes menor. A propriedade foi verificada por um teste de determinismo, no qual a mesma solução (1000\kW{} na barra 844 e 450\kW{} na barra 890) foi avaliada antes e depois de uma solução distinta, obtendo-se diferença de $9{,}6 \times 10^{-9}$\kW{} nas perdas, compatível com a tolerância de convergência do fluxo de potência.
+
+Adicionalmente, foi implementado um \textit{cache} de soluções: como a troca de índices entre as duas unidades de \ac{GD} produz a mesma rede, cada solução é representada por uma chave ordenada (barras, potências arredondadas a 1\kW{} e, quando aplicável, razões $Q/P$), e soluções repetidas não são recalculadas. Ressalta-se que o \textit{cache} reduz apenas o tempo de processamento; cada consulta continua sendo contabilizada no orçamento de avaliações dos algoritmos, de forma a não favorecer métodos que revisitam soluções com maior frequência. Os resultados de cada execução (histórico do melhor valor, solução final e tempo de processamento) foram armazenados em arquivo, o que permite reanalisar os experimentos sem nova simulação.
+
+% =====================================================================
+\section{Estudo 1: Alocação com Fator de Potência Unitário}
+\label{sec:dev-estudo1}
+
+\subsection{Formulação do problema de otimização}
+\label{subsec:met-formulacao}
+
+O problema consiste em determinar as barras $b_k \in \mathcal{B}$ e as potências $P_{\mathrm{GD},k}$, $k = 1, \ldots, N\sub{GD}$, que minimizam as perdas ativas do alimentador, com as unidades operando com fator de potência unitário. As restrições técnicas são incorporadas à função objetivo por meio de penalidades externas, resultando na função
 \begin{equation}
-A\sub{w} = \int_{0}^{\infty}\eu^{-x}\dif x
+	\label{eq:fo-penalizada}
+	\begin{split}
+		f(\vetor{x}) = {} & P\sub{perdas}
+		+ \lambda_V \sum_{n \in \mathcal{N}} \nu_n
+		+ \lambda_P \max\!\left(0,\; \sum_{k=1}^{N\sub{GD}} P_{\mathrm{GD},k} - P\sub{carga}\right) \\
+		& + \lambda_C \max\!\left(0,\; c\sub{max} - 1\right)
+		+ \lambda\sub{NC}\, \delta\sub{NC},
+	\end{split}
+\end{equation}
+em que $\delta\sub{NC} \in \{0,1\}$ indica a não convergência do fluxo de potência e $\nu_n$ é a violação de tensão no nó $n$, dada por
+\begin{equation}
+	\label{eq:violacao-tensao}
+	\nu_n = \max\!\left(0,\; V\sub{min} - V_n\right) + \max\!\left(0,\; V_n - V\sub{max}\right).
 \end{equation}
 
+O carregamento máximo relativo dos ramos, $c\sub{max}$, considera as correntes de fase em todas as linhas e a potência aparente em todos os terminais dos transformadores:
 \begin{equation}
-A\sub{w} = 1,3\Amp
+	\label{eq:carregamento}
+	c\sub{max} = \max\left\{ \max_{\ell \in \mathcal{L}} \frac{I_\ell}{I_\ell^{\mathrm{nom}}} ,\; \max_{t \in \mathcal{T}} \frac{S_t}{S_t^{\mathrm{nom}}} \right\}.
 \end{equation}
 
+Os limites e pesos adotados encontram-se na Tab.~\ref{tab:restricoes}. O limite inferior de tensão de 0,95\unid{pu} é mais restritivo que a faixa adequada de 0,93 a 1,05\unid{pu} estabelecida pelo \ac{PRODIST} para tensões entre 1\kV{} e 69\kV{} \cite{ANEEL:PRODIST8}, o que confere margem de segurança às soluções. Ao limite superior foi acrescida uma tolerância numérica de $10^{-3}$\unid{pu}, uma vez que, no caso base, a tensão máxima já se encontra em 1,0500\unid{pu}. Os pesos $\lambda$ foram escolhidos com um único critério: uma solução que viola qualquer restrição nunca pode parecer melhor do que uma solução factível. Como as perdas do caso base são de 273,51\kW{}, cada penalidade foi dimensionada para que uma violação relevante custe mais do que isso. Por exemplo, com $\lambda_V = 10^4$, uma violação de apenas $0{,}01$\unid{pu} em um único nó já soma $100$\kW{} à função objetivo, e as violações de vários nós se acumulam. Do mesmo modo, $\lambda_C$ e $\lambda_P$ penalizam o excesso de carregamento e de penetração, e $\lambda_{\mathrm{NC}} = 10^5$ torna a não convergência a pior situação possível. Com isso, o algoritmo só é premiado por reduzir as perdas depois de respeitar os limites. Para soluções factíveis, todas as penalidades se anulam e $f$ coincide com as perdas ativas, em quilowatts.
 
-\section{Primeira Seção do Quinto Capítulo}
+\begin{table}[htb]
+	\IBGEtab{%
+		\caption{Restrições técnicas e pesos de penalidade da função objetivo.}%
+		\label{tab:restricoes}
+	}{%
+		\begin{tabular}{p{4.2cm}p{6.3cm}p{3.2cm}}
+			\toprule
+			\textbf{Restrição} & \textbf{Limite} & \textbf{Peso} \\
+			\midrule
+			Tensão nodal & $0{,}95 \leq V_n \leq 1{,}051$\unid{pu}, $\forall n \in \mathcal{N}$ & $\lambda_V = 10^{4}$ \\
+			Penetração & $\sum_k P_{\mathrm{GD},k} \leq P\sub{carga} = 1769$\kW{} & $\lambda_P = 10$ \\
+			Carregamento & $I_\ell \leq I_\ell^{\mathrm{nom}}$ (\textit{normamps}); $S_t \leq S_t^{\mathrm{nom}}$ & $\lambda_C = 10^{3}$ \\
+			Convergência & fluxo de potência convergido & $\lambda\sub{NC} = 10^{5}$ \\
+			\bottomrule
+		\end{tabular}%
+	}{%
+		\fonte{Elaborado pelo autor.}%
+	}
+\end{table}
+
+\subsection{Codificação das soluções}
+\label{subsec:met-codificacao}
+
+Para que todos os algoritmos operem sobre o mesmo espaço de busca contínuo, cada solução é codificada em um vetor $\vetor{x} = (x_1, \ldots, x_D) \in [0,1]^D$, com $D = 2N\sub{GD} = 4$. As primeiras $N\sub{GD}$ componentes definem as barras e as demais, as potências:
+\begin{align}
+	b_k &= \mathcal{B}\!\left[\min\!\left(\left\lfloor |\mathcal{B}|\, x_k \right\rfloor,\; |\mathcal{B}| - 1\right)\right], \label{eq:decod-barra}\\
+	P_{\mathrm{GD},k} &= \operatorname{round}\!\left(P\sub{carga}\, x_{N\sub{GD}+k}\right), \qquad k = 1, \ldots, N\sub{GD}, \label{eq:decod-potencia}
+\end{align}
+em que $\mathcal{B}[i]$ denota a $i$-ésima barra candidata. Componentes que ultrapassam o intervalo $[0,1]$ após as operações de cada algoritmo são saturadas nos limites. A codificação torna o problema, em essência, inteiro-misto: a componente de localização é discreta, com 28 valores possíveis, e a de potência é discretizada em passos de 1\kW{}.
+
+\subsection{Algoritmos de otimização}
+\label{subsec:met-algoritmos}
+
+Foram implementadas oito metaheurísticas populacionais, cujos fundamentos são apresentados na Seção~\ref{sec:ft-metaheuristicas}: \ac{PSO} \cite{Kennedy:1995,Shi:1998}, \ac{GA} \cite{Holland:1975,Goldberg:1989}, \ac{DE} \cite{Storn:1997}, \ac{GWO} \cite{Mirjalili:2014}, \ac{WOA} \cite{Mirjalili:2016}, \ac{ABC} \cite{Karaboga:2007}, \ac{CSA} \cite{Yang:2009} e \ac{TLBO} \cite{Rao:2011}. Todas foram implementadas pelo autor, em Python e NumPy, a partir das descrições originais, com a mesma interface: cada algoritmo recebe o avaliador e um gerador de números aleatórios e opera no hipercubo $[0,1]^D$ até esgotar o orçamento. A busca aleatória com amostragem uniforme foi incluída como referência mínima de desempenho: um algoritmo que não a supere de forma consistente não agrega valor ao problema. Os parâmetros adotados, apresentados na Tab.~\ref{tab:parametros}, correspondem a valores usuais da literatura, sem ajuste fino, de modo a avaliar o desempenho dos algoritmos em condições típicas de uso. Os algoritmos \ac{ABC}, \ac{CSA} e \ac{TLBO} utilizam 15 indivíduos porque realizam duas avaliações por indivíduo a cada iteração, o que iguala o número de avaliações por iteração ao dos demais métodos.
+
+\begin{table}[htb]
+	\IBGEtab{%
+		\caption{Parâmetros dos algoritmos de otimização no Estudo 1.}%
+		\label{tab:parametros}
+	}{%
+		\begin{tabular}{lp{11cm}}
+			\toprule
+			\textbf{Algoritmo} & \textbf{Configuração} \\
+			\midrule
+			\ac{PSO} & 30 partículas; inércia $w$ decrescente de 0,9 a 0,4; $c_1 = c_2 = 2$; $v\sub{max} = 0{,}25$ \\
+			\ac{GA} & 30 indivíduos; seleção por torneio ($k = 3$); cruzamento BLX-0,3 \cite{Eshelman:1993} ($p_c = 0{,}9$); mutação gaussiana ($p_m = 1/D$, $\sigma = 0{,}1$); elitismo de 2 indivíduos \\
+			\ac{DE} & 30 indivíduos; estratégia \textit{rand/1/bin}; $F = 0{,}5$; $CR = 0{,}9$ \\
+			\ac{GWO} & 30 lobos; parâmetro $a$ decrescente de 2 a 0 \\
+			\ac{WOA} & 30 baleias; $b = 1$; parâmetro $a$ decrescente de 2 a 0 \\
+			\ac{ABC} & 15 fontes de alimento; $\mathit{limit} = 30$ \\
+			\ac{CSA} & 15 ninhos; $p_a = 0{,}25$; voo de Lévy com $\beta = 1{,}5$; escala do passo 0,1 \\
+			\ac{TLBO} & 15 alunos (sem parâmetros específicos) \\
+			Busca aleatória & lotes de 30 amostras uniformes em $[0,1]^D$ \\
+			\bottomrule
+		\end{tabular}%
+	}{%
+		\fonte{Elaborado pelo autor.}%
+	}
+\end{table}
+
+\subsection{Ótimo de referência}
+\label{subsec:met-referencia}
+
+Para medir a qualidade absoluta das soluções obtidas pelas metaheurísticas, foi construído um ótimo de referência por enumeração. Com $N\sub{GD} = 2$ e $|\mathcal{B}| = 28$, existem $\binom{28}{2} + 28 = 406$ pares de barras, admitindo-se as duas unidades na mesma barra. Para cada par, as duas potências foram otimizadas em duas fases: (i) varredura em grade grossa, com nove níveis de potência por unidade (passo de aproximadamente 220\kW{}), respeitado o limite de penetração; e (ii) busca de padrões \cite{Hooke:1961} a partir do melhor ponto da grade, com movimentos de $\pm\Delta$ em cada potência e de transferência de $\Delta$ entre as unidades, e passo $\Delta$ reduzido à metade sempre que nenhum movimento melhora a solução, de 128\kW{} até 1\kW{}. O melhor resultado entre todos os pares constitui o ótimo de referência. Além de servir de referência, a enumeração fornece o melhor resultado possível para cada par de barras, o que permite mapear as regiões viáveis do espaço de busca.
+
+Como a busca nas potências é local, o ótimo de referência é uma referência forte, mas não uma prova de otimalidade global. Por esse motivo, adotou-se como $f^{*}$ o menor valor conhecido entre a busca exaustiva e todas as execuções das metaheurísticas.
+
+\subsection{Protocolo experimental}
+\label{subsec:met-protocolo}
+
+Cada um dos nove algoritmos (oito metaheurísticas e a busca aleatória) foi executado 30 vezes, com 3000 avaliações por execução, conforme a Seção~\ref{subsec:met-metricas}. A semente da execução $r$ do algoritmo $a$ é $1000a + r$, de modo que cada execução é reprodutível e as sementes não se repetem entre algoritmos. No total, foram realizadas 270 execuções e cerca de 810 mil avaliações da função objetivo.
+
+% =====================================================================
+\section{Estudo 2: Fator de Potência Variável e Ajuste de Parâmetros}
+\label{sec:dev-estudo2}
+
+No Estudo~1, os algoritmos \ac{DE}, \ac{GA} e \ac{GWO} atingiram o limiar de 1\,\% do melhor valor conhecido em todas as execuções (Seção~\ref{sec:res-estudo1}). Por esse motivo, aquele problema não se presta ao estudo da influência dos parâmetros: qualquer configuração razoável também teria sucesso, o que caracteriza um efeito teto. O Estudo~2 torna o problema mais difícil e mais realista, ao incluir o fator de potência das unidades como variável de decisão, e então investiga como os parâmetros desses três algoritmos afetam sua precisão e sua velocidade.
+
+\subsection{Formulação com fator de potência variável}
+\label{subsec:dev-formulacao-fp}
+
+A função objetivo e as restrições são as mesmas da Eq.~\eqref{eq:fo-penalizada}. O vetor de decisão passa a ter $D = 3N\sub{GD} = 6$ componentes: as barras e as potências são decodificadas pelas Eqs.~\eqref{eq:decod-barra} e~\eqref{eq:decod-potencia}, e a razão entre as potências reativa e ativa de cada unidade é
+\begin{equation}
+	\label{eq:decod-tan}
+	\tan\varphi_k = \left(2\,x_{2N\sub{GD}+k} - 1\right) \tan\varphi\sub{max}, \qquad \tan\varphi\sub{max} = \tan(\arccos 0{,}90) \approx 0{,}484,
+\end{equation}
+com $Q_{\mathrm{GD},k} = P_{\mathrm{GD},k}\tan\varphi_k$. As principais decisões de modelagem estão resumidas na Tab.~\ref{tab:decisoes-fp}. A parametrização por $Q/P$, em vez do próprio fator de potência, foi adotada porque o fator de potência é descontínuo em torno da unidade (ele vale 1 tanto para $Q$ ligeiramente positivo quanto negativo, e a informação do sentido se perde), ao passo que $Q/P$ varia continuamente entre absorção e fornecimento. Como verificação, a avaliação com $Q = 0$ reproduz exatamente o valor da função objetivo do Estudo~1 para a mesma solução.
+
+\begin{table}[htb]
+	\IBGEtab{%
+		\caption{Decisões de modelagem do Estudo 2.}%
+		\label{tab:decisoes-fp}
+	}{%
+		\footnotesize
+		\begin{tabular}{>{\raggedright\arraybackslash}p{2.8cm}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{6.6cm}}
+			\toprule
+			\textbf{Decisão} & \textbf{Escolha} & \textbf{Justificativa} \\
+			\midrule
+			Faixa do fp & 0,90 fornecendo a 0,90 absorvendo & Faixa de ajuste exigida pela NBR 16149 para inversores acima de 6\kW{} \cite{ABNT:NBR16149} \\
+			Variável de reativo & $Q/P \in [-0{,}484;\ 0{,}484]$, contínua & Evita a descontinuidade do fp em torno da unidade \\
+			Inversor & Dimensionado para entregar $P$ nominal com fp 0,90 & Hipótese simplificadora: a potência aparente não limita o reativo \\
+			Algoritmos & DE, GA e GWO & Os três com 100\,\% de sucesso no Estudo 1 \\
+			Orçamento & 30 execuções $\times$ 3000 avaliações & O mesmo do Estudo 1, para manter a comparação \\
+			Sementes de ajuste & 0 a 29, as mesmas para todas as configurações & Números aleatórios comuns reduzem a variância das comparações entre configurações \\
+			Sementes de teste & 10000 a 10029 & A configuração escolhida não é avaliada nas sementes usadas para escolhê-la, o que evita viés de seleção \\
+			\bottomrule
+		\end{tabular}%
+	}{%
+		\fonte{Elaborado pelo autor.}%
+	}
+\end{table}
+
+\subsection{Ótimo de referência com fator de potência variável}
+\label{subsec:dev-ref-fp}
+
+Como no Estudo~1, foram enumerados os 406 pares de barras. Para cada par, as quatro variáveis contínuas ($P_1$, $P_2$, $\tan\varphi_1$, $\tan\varphi_2$) foram otimizadas em três etapas:
+\begin{enumerate}
+	\item varredura em grade grossa, com cinco níveis de potência e três níveis de $Q/P$ (absorção máxima, nulo e fornecimento máximo) por unidade, acrescida do ótimo do Estudo~1 para o mesmo par como ponto de partida adicional;
+	\item busca de padrões a partir do melhor ponto da grade, com passo de potência reduzido de 128\kW{} até 1\kW{} e passo de $Q/P$ proporcional, de 0,121 até 0,001. Além dos movimentos em um eixo por vez, foram incluídas direções diagonais que alteram simultaneamente $P$ e $Q/P$ da mesma unidade. Sem elas, a busca estaciona no limite de sobretensão, onde só é possível aumentar a potência ativa se a unidade absorver mais potência reativa ao mesmo tempo, isto é, o ótimo se encontra sobre uma crista da função objetivo que não está alinhada com os eixos;
+	\item polimento dos cinco melhores pares por uma busca de padrões com direções sorteadas a cada iteração, inspirada no método MADS \cite{Audet:2006}, repetida com três sementes, capaz de acompanhar cristas em direções arbitrárias.
+\end{enumerate}
+Como no Estudo~1, o ótimo de referência não constitui prova de otimalidade, e $f^{*}$ é o menor valor conhecido entre a referência e todas as execuções.
+
+\subsection{Parametrização dos algoritmos}
+\label{subsec:dev-parametrizacao}
+
+As implementações do \ac{DE}, do \ac{GA} e do \ac{GWO} são as mesmas do Estudo~1, com os parâmetros expostos e a dimensão lida do avaliador. Com os valores padrão da Tab.~\ref{tab:parametros}, elas reproduzem exatamente as execuções do Estudo~1. Dois parâmetros foram reescritos para que tenham significado independente da dimensão do problema:
+\begin{itemize}
+	\item no \ac{GA}, o parâmetro $m$ representa o número esperado de genes mutados por filho, de modo que $p_m = m/D$; o valor padrão $m = 1$ corresponde à regra clássica $p_m = 1/D$ \cite{Muhlenbein:1992};
+	\item no \ac{GWO}, o coeficiente de controle decai segundo
+	\begin{equation}
+		\label{eq:gwo-k}
+		a(t) = 2\left[1 - \left(\frac{t}{T_{\mathrm{it}}}\right)^{k}\right],
+	\end{equation}
+	em que $T_{\mathrm{it}}$ é o número total de iterações. Com $k = 1$, obtém-se o decaimento linear original \cite{Mirjalili:2014}; com $k > 1$, $a$ permanece elevado por mais tempo, o que favorece a exploração no início da busca, como na variante de \citeonline{Mittal:2016}; com $k < 1$, ocorre o oposto.
+\end{itemize}
+
+\subsection{Protocolo de ajuste e validação}
+\label{subsec:dev-protocolo-ajuste}
+
+O estudo dos parâmetros foi conduzido em quatro etapas, todas com 30 execuções de 3000 avaliações por configuração.
+
+\textbf{Linha de base.} Os três algoritmos foram executados com os parâmetros padrão, no problema com fator de potência variável, para quantificar o aumento de dificuldade em relação ao Estudo~1.
+
+\textbf{Sensibilidade a um parâmetro por vez.} Cada parâmetro foi variado isoladamente, com os demais mantidos no valor padrão, nas faixas da Tab.~\ref{tab:ofat}, que seguem as recomendações usuais da literatura. São 29 configurações. Para cada parâmetro, o melhor valor foi escolhido pelo menor $\mathrm{ERT}_{1\%}$, com o desvio final mediano como critério de desempate. A $\tau = 0{,}1\,\%$, muitas configurações não atingem o limiar em nenhuma execução e o \ac{ERT} se torna infinito; por isso essa tolerância é reportada como medida de precisão, mas não orienta a escolha. A importância de cada parâmetro foi medida pela razão entre o pior e o melhor $\mathrm{ERT}_{1\%}$ na faixa testada.
+
+\begin{table}[htb]
+	\IBGEtab{%
+		\caption{Faixas de variação dos parâmetros na análise de sensibilidade.}%
+		\label{tab:ofat}
+	}{%
+		\footnotesize
+		\begin{tabular}{llp{3.6cm}p{6.2cm}}
+			\toprule
+			\textbf{Algoritmo} & \textbf{Parâmetro} & \textbf{Valores} & \textbf{Referência da faixa} \\
+			\midrule
+			DE & $F$ & 0,3; \textbf{0,5}; 0,7; 0,9 & $F \in [0{,}4;\ 1]$ \cite{Storn:1997}; 0,3 testa o limite inferior \\
+			DE & $CR$ & 0,1; 0,3; 0,5; 0,7; \textbf{0,9}; 1,0 & $CR$ baixo para funções separáveis e alto para variáveis dependentes \cite{Storn:1997} \\
+			DE & $N$ & 10; 20; \textbf{30}; 50 & de $5D$ a $10D$ \cite{Storn:1997} \\
+			GA & $N$ & 10; 20; \textbf{30}; 50 & mesma faixa dos demais \\
+			GA & $\sigma$ & 0,02; 0,05; \textbf{0,1}; 0,2 & escala do passo no hipercubo $[0,1]^D$ \\
+			GA & $m$ & 0,5; \textbf{1}; 2; 3 & $p_m = 1/D$ \cite{Muhlenbein:1992} \\
+			GWO & $N$ & 10; 20; \textbf{30}; 50 & mesma faixa dos demais \\
+			GWO & $k$ & 0,5; \textbf{1}; 2; 3 & decaimento linear e não linear \cite{Mirjalili:2014,Mittal:2016} \\
+			\bottomrule
+		\end{tabular}%
+	}{%
+		\fonte{Elaborado pelo autor. Em negrito, o valor padrão.}%
+	}
+\end{table}
+
+\textbf{Interação entre os parâmetros mais sensíveis.} A análise de um parâmetro por vez não capta interações: o melhor valor de $F$ no \ac{DE}, por exemplo, pode depender de $CR$. Por isso, para os dois pares de parâmetros mais sensíveis, $F \times CR$ do \ac{DE} (4 $\times$ 6 combinações) e $\sigma \times m$ do \ac{GA} (4 $\times$ 4 combinações), foram testadas todas as combinações. No \ac{GWO}, cujos parâmetros apresentaram efeito menor, a análise de um parâmetro por vez foi considerada suficiente.
+
+\textbf{Validação em sementes novas.} A configuração ajustada de cada algoritmo reúne o melhor valor de cada parâmetro na análise de sensibilidade ou, quando houve grade, a melhor combinação da grade. Como essa configuração foi escolhida com as sementes 0 a 29, sua avaliação nessas mesmas sementes favoreceria a configuração que, por acaso, teve sorte nelas. Por isso, as configurações padrão e ajustada foram executadas novamente com as sementes 10000 a 10029, não usadas no ajuste. Sobre esses resultados, foram aplicados o teste de Wilcoxon pareado ao $f$ final e às avaliações gastas até o limiar de 1\,\% (contando o orçamento inteiro nas execuções malsucedidas) e o intervalo de Wilson às taxas de sucesso. A regra de decisão adotada foi conservadora: a configuração ajustada só substitui a padrão se for significativamente melhor ($p < 0{,}05$) no $f$ final nas sementes de teste. Os três algoritmos, cada um em sua configuração final, foram então comparados pelo teste de Friedman, com pós-teste de Wilcoxon e correção de Holm.
+
+Por fim, para verificar se o ajuste se especializou no problema com fator de potência variável, as configurações padrão e ajustada foram executadas também no problema do Estudo~1, com as mesmas sementes de teste. O algoritmo com menor $f$ final mediano nas sementes de teste, na sua configuração final, foi selecionado para o Estudo~3.
+
+Ao todo, o Estudo~2 compreende 63 configurações distintas e 1890 execuções, ou cerca de 5,7 milhões de avaliações da função objetivo.
+
+% =====================================================================
+\section{Estudo 3: Avaliação ao Longo de um Dia}
+\label{sec:dev-estudo3}
+
+Os Estudos~1 e~2 otimizam a alocação para um único instante, com a carga nominal do alimentador. O Estudo~3 investiga se essas soluções permanecem adequadas ao longo de um dia real e determina a alocação ótima quando o dia inteiro é considerado. Para isso, as unidades de \ac{GD} passam a representar usinas fotovoltaicas, conforme a Eq.~\eqref{eq:fv-horaria}, e a carga passa a seguir a curva do alimentador IGP09V2 (Seção~\ref{subsec:met-curvas}).
+
+\subsection{Cenários diários}
+\label{subsec:dev-cenarios}
+
+O nível de carga em cada hora é definido por um multiplicador aplicado a todas as cargas do alimentador, igual ao valor da curva em pu do pico do dia útil. Assim, a carga nominal do IEEE 34 barras corresponde ao pico do dia útil, e o \textit{snapshot} dos Estudos~1 e~2 passa a ser interpretado como a hora de carga máxima. Foram definidos dois cenários, descritos na Tab.~\ref{tab:cenarios} e ilustrados na Fig.~\ref{fig:s10-curvas}:
+\begin{itemize}
+	\item o \textbf{cenário típico}, que combina a carga de dia útil com a geração fotovoltaica média, e é a base da função objetivo;
+	\item o \textbf{cenário crítico}, que combina a carga de domingo com a geração de céu claro, ou seja, a menor carga com a maior geração. Esse é o pior caso para a sobretensão e entra apenas como restrição.
+\end{itemize}
+
+\begin{table}[htb]
+	\IBGEtab{%
+		\caption{Cenários diários do Estudo 3.}%
+		\label{tab:cenarios}
+	}{%
+		\begin{tabular}{lcccc}
+			\toprule
+			\textbf{Cenário} & \textbf{Carga média} & \textbf{Carga às 12 h} & \textbf{Energia FV} & \textbf{Pico FV} \\
+			& \textbf{(pu)} & \textbf{(pu)} & \textbf{(kWh/kWp/dia)} & \textbf{(kW/kWp)} \\
+			\midrule
+			Típico (dia útil, FV média) & 0,76 & 0,81 & 4,67 & 0,65 \\
+			Crítico (domingo, céu claro) & 0,69 & 0,70 & 5,82 & 0,79 \\
+			\bottomrule
+		\end{tabular}%
+	}{%
+		\fonte{Elaborado pelo autor a partir de \citeonline{ANEEL:BDGD} e \citeonline{JRC:PVGIS}.}%
+	}
+\end{table}
+
+\begin{figure}[htb]
+	\caption{\label{fig:s10-curvas}Curvas de carga do alimentador IGP09V2 e de geração fotovoltaica em Igaporã-BA: (a) cenário típico (dia útil, FV média); (b) cenário crítico (domingo, céu claro). A faixa cinza indica as horas consideradas na otimização.}
+	\begin{center}
+		\includegraphics[width=1\linewidth]{./Figuras/s10-curvas.pdf}
+	\end{center}
+	\legend{Fonte: elaborado pelo autor a partir de \citeonline{ANEEL:BDGD} e \citeonline{JRC:PVGIS}.}
+\end{figure}
+
+\subsection{Simulação quase estática}
+\label{subsec:dev-simulacao-dia}
+
+Cada dia é simulado como uma sequência de 24 fluxos de potência horários. Em cada hora, são aplicados o multiplicador de carga e a geração das usinas, e o fluxo de potência é resolvido com atuação dos reguladores a partir do \textit{tap} resultante da hora anterior, de forma a representar a evolução contínua dos reguladores ao longo do dia. O dia sempre se inicia com os \textit{taps} do caso base, o que mantém o resultado determinístico, no mesmo espírito da restauração descrita na Seção~\ref{subsec:met-arquitetura}. A razão $Q/P$ de cada usina é constante durante o dia, o que corresponde ao modo de fator de potência fixo do inversor previsto na NBR 16149 \cite{ABNT:NBR16149}.
+
+O caso base sem \ac{GD} foi simulado nos dois cenários, fornecendo as perdas das horas sem sol e as violações preexistentes em cada hora, usadas como referência nas restrições. Como as usinas não injetam potência entre 19\unid{h} e 5\unid{h}, a rede nessas horas é idêntica à do caso base. Por isso, durante a otimização, apenas as 13 horas de 6\unid{h} a 18\unid{h} são simuladas, partindo dos \textit{taps} do caso base às 6\unid{h}, e as perdas das demais horas são somadas a partir do caso base. Cada avaliação da função objetivo exige, assim, 26 fluxos de potência (13 horas nos dois cenários).
+
+\subsection{Avaliação das soluções do instante de pico}
+\label{subsec:dev-snapshot-dia}
+
+As soluções ótimas dos Estudos~1 e~2 foram simuladas nos dois cenários, com a potência ótima do \textit{snapshot} interpretada como potência instalada (kWp) e o mesmo fator de potência. Para cada solução, foram calculadas as perdas diárias, a energia fotovoltaica gerada, a tensão máxima, o número de horas com tensão acima do limite, o número de horas com fluxo reverso na subestação e o carregamento máximo nas horas com sol.
+
+\subsection{Formulação para o dia inteiro}
+\label{subsec:dev-formulacao-dia}
+
+As variáveis de decisão e a codificação são as do Estudo~2 (barra, potência e $Q/P$ de cada unidade), com a diferença de que a potência decodificada passa a ser a potência instalada $P_{\mathrm{inst},k}$. A função objetivo é a energia perdida no dia típico, acrescida de penalidades para qualquer violação criada ou agravada pela \ac{GD}, em qualquer hora com sol, em ambos os cenários:
+\begin{equation}
+	\label{eq:fo-diaria}
+	\begin{split}
+		f\sub{dia}(\vetor{x}) = {} & E\sub{perdas}^{\mathrm{típ}}
+		+ \lambda_V' \sum_{s} \sum_{h=6}^{18} \left[\Delta\nu_{h,s}^{+} + \Delta\nu_{h,s}^{-}\right]
+		+ \lambda_C \sum_{s} \sum_{h=6}^{18} \max\!\left(0,\; c_{h,s} - \max\!\left(1,\, c_{h,s}^{\mathrm{base}}\right)\right) \\
+		& + \lambda_P \max\!\left(0,\; \sum_{k} P_{\mathrm{inst},k} - P\sub{carga}\right)
+		+ \lambda\sub{NC}\, \delta\sub{NC},
+	\end{split}
+\end{equation}
+em que $s \in \{\text{típico}, \text{crítico}\}$, $E\sub{perdas}^{\mathrm{típ}}$ é a energia perdida em 24\unid{h} no cenário típico (kWh) e
+\begin{equation}
+	\label{eq:delta-violacao}
+	\Delta\nu_{h,s}^{+} = \max\!\left(0,\; \sum_{n} \max(0, V_{n,h,s} - V\sub{max}) - \sum_{n} \max(0, V_{n,h,s}^{\mathrm{base}} - V\sub{max})\right)
+\end{equation}
+é o agravamento da sobretensão total em relação ao caso base na hora $h$ do cenário $s$, com definição análoga para a subtensão, $\Delta\nu_{h,s}^{-}$.
+
+Duas decisões distinguem essa formulação da dos Estudos~1 e~2. A primeira é penalizar apenas as violações criadas ou agravadas pela \ac{GD}. O caso base já apresenta subtensão e sobrecarga do XFM1 no pico das 18\unid{h} às 19\unid{h}, quando não há geração solar; essas violações não podem ser corrigidas por usinas fotovoltaicas e, se fossem penalizadas, tornariam todo o espaço de busca infactível. Elas são, portanto, relatadas à parte. A segunda é o peso de tensão $\lambda_V' = 10^5$, dez vezes o dos estudos anteriores. Em testes preliminares com $\lambda_V = 10^4$, ainda compensava ao algoritmo ultrapassar o limite em cerca de 0,001\unid{pu} em algumas horas para reduzir as perdas em alguns quilowatts-hora; com $10^5$, a restrição torna-se efetivamente rígida.
+
+\subsection{Protocolo experimental}
+\label{subsec:dev-protocolo-dia}
+
+Foi empregado o algoritmo selecionado no Estudo~2 (\ac{DE} com $N = 30$, $F = 0{,}5$ e $CR = 0{,}9$), com 30 execuções de 3000 avaliações e sementes 20000 a 20029. Como cada avaliação envolve 26 fluxos de potência, cada execução corresponde a até 78 mil fluxos de potência, e o \textit{cache} de soluções foi mantido. Não foi construído um ótimo de referência independente para esse problema, pois a enumeração custaria dezenas de horas; a qualidade da solução foi avaliada pela consistência entre as 30 execuções e pela comparação com as soluções dos Estudos~1 e~2 nos mesmos cenários.

@@ -7,279 +7,38 @@
 %\partapendices
 
 % ----------------------------------------------------------
-\chapter{Informações e Dicas \LaTeX}
+\chapter{Códigos-fonte}
+\label{ap:codigos}
 % ----------------------------------------------------------
 
-Este apêndice contém algumas dicas para escrita de um documento técnico em \LaTeX no formato ABNT.
+Este apêndice reúne os trechos principais do código desenvolvido, extraídos do caderno Jupyter \texttt{ieee34\_demo.ipynb}, que contém a implementação completa, incluindo a geração das tabelas e das figuras. As listagens pressupõem que o circuito já foi compilado pelo \textit{py-dss-interface} (objeto \texttt{dss}) e que a função \texttt{resolver}, que recompila e resolve o caso base, está definida. Os resultados de todas as execuções foram armazenados em arquivos NumPy (\texttt{.npz}), o que permite reproduzir as análises sem repetir as simulações.
 
-\section{Inserindo Citações}
+\section{Avaliador da função objetivo}
+\label{ap:avaliador}
 
-\textbf{Latex:}
-\begin{verbatim}
-Imagine que isso é um texto que necessita de uma citação
-\cite{Kasper:2014}. Talvez mais uma informação seja necessária
-\cite{Liu:2011}. Os dados dos autores estão no 
-arquivo \textrm{./Auxiliares/ref-TCC.bib}. É neste arquivo que você 
-irá cadastrar todos os autores e fazer uma base de dados para todos
-os seus trabalhos posteriores. Vários sites já te entregam esse
-cadastro pronto, basta copiar e colar 
-no arquivo \textrm{./Auxiliares/ref-TCC.bib}.
-\end{verbatim}
+A Listagem~\ref{lst:ap-avaliador} contém a preparação do circuito, a função de avaliação em regime permanente (Seção~\ref{subsec:met-arquitetura}), o \textit{cache} de soluções, a decodificação dos vetores normalizados e a classe que controla o orçamento de avaliações, além da extensão para o fator de potência variável empregada no Estudo~2.
 
-\textbf{Resultado:}\\
-Imagine que isso é um texto que necessita de uma citação
-\cite{Kasper:2014}. Talvez mais uma informação seja necessária
-\cite{Liu:2011}. Os dados dos autores estão no 
-arquivo \textrm{./Auxiliares/ref-TCC.bib}. É neste arquivo que você 
-irá cadastrar todos os autores e fazer uma base de dados para todos
-os seus trabalhos posteriores. Vários sites disponibilizam esse
-cadastro pronto, basta copiar e colar no 
-arquivo \textrm{./Auxiliares/ref-TCC.bib}.
+\lstinputlisting[language=Python, caption={Avaliador da função objetivo e decodificação das soluções.}, label={lst:ap-avaliador}]{./codigo/avaliador.py}
 
-\section{Inserindo Equações}
+\section{Metaheurísticas}
+\label{ap:metaheuristicas}
 
-\textbf{Latex:}
-\begin{verbatim}
-\begin{equation}
-\cos (2\theta) = \cos^2 \theta - \sin^2 \theta
-\end{equation}.
-\end{verbatim}
+A Listagem~\ref{lst:ap-metaheuristicas} contém as implementações das oito metaheurísticas e da busca aleatória empregadas no Estudo~1, com os parâmetros da Tab.~\ref{tab:parametros}. Todas recebem o avaliador (\texttt{ev}) e um gerador de números aleatórios (\texttt{rng}) e operam no hipercubo $[0,1]^D$ até esgotar o orçamento. No Estudo~2, as funções do \ac{DE}, do \ac{GA} e do \ac{GWO} foram reescritas com os parâmetros expostos (Seção~\ref{subsec:dev-parametrizacao}), mantendo a mesma lógica.
 
-\textbf{Resultado:}\\
-\begin{equation}
-\cos (2\theta) = \cos^2 \theta - \sin^2 \theta
-\end{equation}.
-\newpage
-\section{Citando Equações}
+\lstinputlisting[language=Python, caption={Implementação das metaheurísticas.}, label={lst:ap-metaheuristicas}]{./codigo/metaheuristicas.py}
 
-Para citar uma equação é necessário dar um nome pra equação (um label), no exemplo abaixo a equação foi rotulada de \textrm{eq:cos2theta}:
+\section{Execução e métricas do ajuste de parâmetros}
+\label{ap:metricas}
 
-\textbf{Latex:}
-\begin{verbatim}
-\begin{equation}
-\label{eq:cos2theta}
-\cos (2\theta) = \cos^2 \theta - \sin^2 \theta
-\end{equation}.
+A Listagem~\ref{lst:ap-metricas} contém a função que executa, ou carrega do disco, as 30 execuções de uma configuração, e o cálculo das métricas de desempenho da Seção~\ref{subsec:met-metricas}, incluindo o \ac{ERT}.
 
-Para citá-la apenas utilize o comando eqref. 
+\lstinputlisting[language=Python, caption={Execução das configurações e cálculo das métricas.}, label={lst:ap-metricas}]{./codigo/metricas_ajuste.py}
 
-Ex. Substituindo \eqref{eq:cos2theta} em...  
-\end{verbatim}
+\section{Simulação diária e função objetivo do Estudo 3}
+\label{ap:diario}
 
+A Listagem~\ref{lst:ap-diario} contém a simulação quase estática de um dia, com os \textit{taps} dos reguladores encadeados de uma hora para a seguinte, e a função objetivo diária da Eq.~\eqref{eq:fo-diaria}.
 
+\lstinputlisting[language=Python, caption={Simulação diária e função objetivo do Estudo 3.}, label={lst:ap-diario}]{./codigo/estudo_diario.py}
 
-\textbf{Resultado:}\\
-\begin{equation}
-\label{eq:cos2theta}
-\cos (2\theta) = \cos^2 \theta - \sin^2 \theta
-\end{equation}.
-
-Para citá-la apenas utilize o comando eqref. 
-
-Ex. Substituindo \eqref{eq:cos2theta} em... 
-
-\newpage
-\section{Inserindo Abreviaturas e Siglas}
-Para inserir abreviaturas e siglas deve-se cadastrar cada abreviatura no arquivo \textrm{listaAcronimosPt.tex} e utilizá-lo como destacado no exemplo abaixo.
-
-\textbf{Latex:}
-\begin{verbatim}
-Quando a sua abreviação está cadastrada no arquivo
-\textrm{listaAcronimosPt.tex}, podemos utilizar \ac{UFBA}. Isso
-automaticamente inclui a palavra na lista de abreviaturas, além de
-descrever por completo o que significa a abreviatura se for a primeira
-vez que ocorre no texto. A próxima vez que eu citar a \ac{UFBA} ele irá
-imprimir apenas a abreviatura. O mesmo acontece com \ac{LABEFEA}, na
-segunda vez que ele aparece no texto apenas a abreviatura é
-apresentada \ac{LABEFEA}.
-\end{verbatim}
-
-\textbf{Resultado:}
-
-Quando a sua abreviação está cadastrada no arquivo \textrm{listaAcronimosPt.tex}, podemos utilizar \ac{UFBA}. Isso automaticamente inclui a palavra na lista de abreviaturas, além de descrever por completo o que significa a abreviatura se for a primeira vez que ocorre no texto. A próxima vez que eu citar a \ac{UFBA} ele irá imprimir apenas a abreviatura. O mesmo acontece com \ac{LABEFEA}, na segunda vez que ele aparece no texto apenas a abreviatura é apresentada \ac{LABEFEA}.
-
-\newpage
-\section{Inserindo Figuras}
-
-\subsection{Inserindo uma Figura}
-\textbf{Latex:}
-\begin{verbatim}
-\begin{figure}[htb]
-\caption{\label{fig:farol-da-barra}Farol da Barra}
-\begin{center}
-\includegraphics[width=0.7\linewidth]{./Figuras/farol-da-barra.jpg}
-\end{center}
-\legend{Fonte: os autores}
-\end{figure}
-\end{verbatim}
-
-\textbf{Resultado:}
-\begin{figure}[htb]
-	\caption{\label{fig:farol-da-barra}Farol da Barra}
-	\begin{center}
-		\includegraphics[width=0.7\linewidth]{./Figuras/farol-da-barra.jpg}
-	\end{center}
-	\legend{Fonte: os autores}
-\end{figure}
-
-Eu agora irei citar a Fig. \ref{fig:farol-da-barra}
-
-\newpage
-\subsection{Inserindo Figuras Lado a Lado}
-
-\textbf{Latex:}
-\begin{verbatim}
-\begin{figure}[!htb]
-\label{teste}
-\centering
-\begin{minipage}{0.45\textwidth}
-\centering
-\caption{Imagem 1 da minipage} \label{fig:poli1}
-\includegraphics[width=1\linewidth]{./Figuras/poli1}
-\legend{Fonte: Produzido pelos autores}
-\end{minipage}
-\hfill
-\begin{minipage}{0.45\textwidth}
-\centering
-\caption{Imagem 2 da minipage} \label{fig:poli2}
-\includegraphics[width=1\linewidth]{./Figuras/poli1}
-\legend{Fonte: o autor}
-\end{minipage}
-\end{figure}
-\end{verbatim}
-
-
-\textbf{Resultado:}
-\begin{figure}[!htb]
-	\label{teste}
-	\centering
-	\begin{minipage}{0.45\textwidth}
-		\centering
-		\caption{Escola Politénica - UFBA 1} \label{fig:poli1}
-		\includegraphics[width=1\linewidth]{./Figuras/poli1}
-		\legend{Fonte: Produzido pelos autores}
-	\end{minipage}
-	\hfill
-	\begin{minipage}{0.45\textwidth}
-		\centering
-		\caption{Escola Politénica - UFBA 2} \label{fig:poli2}
-		\includegraphics[width=1\linewidth]{./Figuras/poli1}
-		\legend{Fonte: o autor}
-	\end{minipage}
-\end{figure}
-
-\newpage
-\section{Inserindo Tabelas}
-% ---
-
-\textbf{Latex:}
-
-\begin{verbatim}
-A Tabela \ref{tab-nivinv} é um exemplo de tabela construída em
-\LaTeX.
-
-\begin{table}[htb]
-\ABNTEXfontereduzida
-\caption[Níveis de investigação]{Níveis de investigação.}
-\label{tab-nivinv}
-\begin{tabular}{p{2.6cm}|p{6.0cm}|p{2.25cm}|p{3.40cm}}
-%\hline
-\textbf{Nível}& \textbf{Insumos} & \textbf{Sistemas} &\textbf{Produtos}\\
-\hline
-Meta-nível & Filosofia  & Epistemologia &
-Paradigma  \\
-\hline
-Nível do objeto & Paradigmas do metanível&
-Ciência  & Teorias e modelos \\
-\hline
-Nível inferior & Modelos e métodos & Prática & Solução de problemas  \\
-% \hline
-\end{tabular}
-\legend{Fonte: Produzido pelos autores}
-\end{table}
-\end{verbatim}
-
-\textbf{Resultado:}
-
-A Tab. \ref{tab-nivinv} é um exemplo de tabela construída em
-\LaTeX.
-
-\begin{table}[htb]
-	\ABNTEXfontereduzida
-	\caption[Níveis de investigação]{Níveis de investigação.}
-	\label{tab-nivinv}
-	\begin{tabular}{p{2.6cm}|p{6.0cm}|p{2.25cm}|p{3.40cm}}
-		%\hline
-		\textbf{Nível}& \textbf{Insumos} & \textbf{Sistemas} &\textbf{Produtos}\\
-		\hline
-		Meta-nível & Filosofia  & Epistemologia &
-		Paradigma  \\
-		\hline
-		Nível do objeto & Paradigmas do metanível&
-		Ciência  & Teorias e modelos \\
-		\hline
-		Nível inferior & Modelos e métodos & Prática & Solução de problemas  \\
-		% \hline
-	\end{tabular}
-	\legend{Fonte: Produzido pelos autores}
-\end{table}
-
-\newpage
-\textbf{Latex:}
-
-\begin{verbatim}
-Já a Tabela \ref{tabela-ibge} apresenta uma tabela 
-criada conforme o padrão do IBGE requerido pelas 
-normas da ABNT para documentos técnicos e acadêmicos.
-
-\begin{table}[htb]
-\IBGEtab{%
-\caption{Um Exemplo de tabela alinhada que pode ser longa
-ou curta, conforme padrão IBGE.}%
-\label{tabela-ibge}
-}{%
-\begin{tabular}{ccc}
-\toprule
-Nome & Nascimento & Documento \\
-\midrule \midrule
-Cristiane Santos Souza & 11/11/1111 & 111.111.111-11 \\
-\midrule 
-Elvis Presley da Silva & 11/11/2111 & 211.111.111-11 \\
-\midrule 
-Anderson Zimmerman Silveira & 05/04/1891 & 3111.111.111-11 \\
-\bottomrule
-\end{tabular}%
-}{%
-\fonte{Produzido pelos autores.}%
-}
-\end{table}
-
-\end{verbatim}
-
-\textbf{Resultado:}
-
-Já a Tabela \ref{tabela-ibge} apresenta uma tabela criada conforme o padrão do
-IBGE requerido pelas normas da ABNT para documentos técnicos e acadêmicos.
-
-\begin{table}[htb]
-	\IBGEtab{%
-		\caption{Um Exemplo de tabela alinhada que pode ser longa
-			ou curta, conforme padrão IBGE.}%
-		\label{tabela-ibge}
-	}{%
-		\begin{tabular}{ccc}
-			\toprule
-			Nome & Nascimento & Documento \\
-			\midrule \midrule
-			Cristiane Santos Souza & 11/11/1111 & 111.111.111-11 \\
-			\midrule 
-			Elvis Presley da Silva & 11/11/2111 & 211.111.111-11 \\
-			\midrule 
-			Anderson Zimmerman Silveira & 05/04/1891 & 3111.111.111-11 \\
-			\bottomrule
-		\end{tabular}%
-	}{%
-		\fonte{Produzido pelos autores.}%
-	}
-\end{table}
 \end{apendicesenv}
