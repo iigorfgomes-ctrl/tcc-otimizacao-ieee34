@@ -43,7 +43,7 @@ O material selecionado foi organizado em seis eixos temáticos, que estruturam o
 \section{Caracterização dos Modelos Elétricos e dos Dados}
 \label{sec:met-modelos}
 
-Por se tratar de um trabalho essencialmente computacional, a etapa de ensaios foi substituída pela caracterização dos modelos de rede, de carga e de geração empregados nas simulações e dos dados que os alimentam. O objetivo desta etapa foi garantir que cada elemento estivesse representado de forma coerente com a literatura e com a documentação do simulador \cite{Dugan:2022}, bem como estabelecer o caso base com o qual as soluções otimizadas são comparadas.
+Por se tratar de um trabalho essencialmente computacional, a etapa de ensaios foi substituída pela caracterização dos modelos de rede, de carga e de geração empregados nas simulações e dos dados que os alimentam. O objetivo desta etapa foi garantir que cada elemento estivesse representado em conformidade com a literatura e com a documentação do simulador \cite{Dugan:2022}, bem como estabelecer o caso base com o qual as soluções otimizadas são comparadas.
 
 \subsection{Alimentador de teste IEEE 34 barras}
 \label{subsec:met-ieee34}
@@ -85,7 +85,7 @@ Foi adotado o alimentador de teste IEEE 34 barras \cite{Kersting:1991}, na vers�
 \subsection{Modelos de carga}
 \label{subsec:met-cargas}
 
-As cargas do alimentador são representadas no \ac{OpenDSS} por modelos dependentes da tensão, identificados pelo parâmetro \texttt{model}, conforme a Tab.~\ref{tab:modelos-carga}. As cargas distribuídas ao longo dos trechos de linha são representadas, segundo a prática recomendada por \citeonline{Kersting:2017}, por duas cargas concentradas de mesma potência, conectadas nas extremidades do trecho. Os modelos originais do caso de teste foram preservados, de modo que a demanda efetivamente atendida varia com a tensão em cada solução avaliada. A formulação matemática desses modelos é apresentada na Seção~\ref{sec:ft-modelos-carga}.
+As cargas do alimentador são representadas no \ac{OpenDSS} por modelos dependentes da tensão, identificados pelo parâmetro \texttt{model}, conforme a Tab.~\ref{tab:modelos-carga}. As cargas distribuídas ao longo dos trechos de linha são representadas, segundo a prática recomendada por \citeonline{Kersting:2017}, por duas cargas concentradas de mesma potência, conectadas nas extremidades do trecho. Os modelos originais do caso de teste foram preservados; assim, a demanda atendida varia com a tensão em cada solução avaliada. A formulação matemática desses modelos é apresentada na Seção~\ref{sec:ft-modelos-carga}.
 
 \begin{table}[htb]
 	\IBGEtab{%
@@ -112,7 +112,7 @@ As cargas do alimentador são representadas no \ac{OpenDSS} por modelos dependen
 
 Cada unidade de \ac{GD} foi representada por um elemento \texttt{Generator} trifásico do \ac{OpenDSS}, conectado em estrela aos três nós de uma barra candidata, com o modelo de potência constante (\texttt{model=1}). Essa representação corresponde, em regime permanente, a uma fonte baseada em inversor que injeta potências ativa e reativa especificadas, independentemente de pequenas variações de tensão \cite{IEEE:1547-2018}. A tensão nominal de cada gerador é ajustada automaticamente à tensão de base da barra em que é conectado (24,9\kV{} ou 4,16\kV{}).
 
-A potência reativa de cada unidade é definida pela razão $Q/P = \tan\varphi$, mantida constante durante a simulação (modo de fator de potência fixo). No Estudo~1, adota-se $Q = 0$ (fator de potência unitário). Nos Estudos~2 e~3, $\tan\varphi$ torna-se variável de decisão, limitada à faixa de fator de potência de 0,90 indutivo a 0,90 capacitivo exigida pela ABNT NBR 16149 para inversores fotovoltaicos de potência superior a 6\kW{} \cite{ABNT:NBR16149}, o que corresponde a $|\tan\varphi| \leq 0{,}484$. Adota-se a convenção de que $Q > 0$ indica fornecimento e $Q < 0$ indica absorção de potência reativa pela unidade.
+A potência reativa de cada unidade é definida pela razão $Q/P = \tan\varphi$, mantida constante durante a simulação (modo de fator de potência fixo). No Estudo~1, adota-se $Q = 0$ (fator de potência unitário). Nos Estudos~2 e~3, $\tan\varphi$ torna-se variável de decisão, limitada à faixa de fator de potência de 0,90 indutivo a 0,90 capacitivo exigida pela ABNT NBR 16149 para inversores fotovoltaicos de potência superior a 6\kW{} \cite{ABNT:NBR16149}, ou seja, $|\tan\varphi| \leq 0{,}484$. Adota-se a convenção de que $Q > 0$ indica fornecimento e $Q < 0$ indica absorção de potência reativa pela unidade.
 
 Nos Estudos~1 e~2, a \ac{GD} é tratada como uma fonte de potência ativa constante, sem variação temporal. No Estudo~3, as unidades passam a representar usinas fotovoltaicas, cuja potência em cada hora $h$ é dada por
 \begin{equation}
@@ -121,7 +121,7 @@ Nos Estudos~1 e~2, a \ac{GD} é tratada como uma fonte de potência ativa consta
 \end{equation}
 em que $P_{\mathrm{inst},k}$ é a potência instalada (kWp) e $g(h)$ é a geração por unidade de potência instalada (kW/kWp), descrita na Seção~\ref{subsec:met-curvas}. Desse modo, à noite as unidades não injetam potência ativa nem reativa.
 
-O conjunto de barras candidatas, $\mathcal{B}$, foi definido como o de todas as barras que possuem as três fases, exceto a barra da fonte, o que resulta em $|\mathcal{B}| = 28$. Em todos os estudos foram consideradas $N\sub{GD} = 2$ unidades, com potência individual entre 0 e $P\sub{carga}$, em passos de 1\kW{}.
+O conjunto de barras candidatas, $\mathcal{B}$, foi definido como o de todas as barras que possuem as três fases, exceto a barra da fonte, totalizando $|\mathcal{B}| = 28$. Em todos os estudos foram consideradas $N\sub{GD} = 2$ unidades, com potência individual entre 0 e $P\sub{carga}$, em passos de 1\kW{}.
 
 \subsection{Curvas de carga e de geração fotovoltaica}
 \label{subsec:met-curvas}
@@ -137,7 +137,7 @@ A geração fotovoltaica foi obtida do PVGIS 5.3 \cite{JRC:PVGIS}, com a base de
 \subsection{Reguladores de tensão e caso base}
 \label{subsec:met-caso-base}
 
-Os reguladores de tensão foram mantidos em operação automática, com os parâmetros originais do caso de teste. O caso base, sem \ac{GD}, foi simulado em regime permanente (modo \textit{snapshot}) e apresentou perdas ativas de 273,51\kW{}, tensão mínima de 0,9231\unid{pu} e tensão máxima de 1,0500\unid{pu}. Verificou-se ainda que o transformador XFM1, de 500\unid{kVA}, opera com carregamento de 105\,\% no caso base. Esses resultados indicam que o caso base já viola o limite inferior de tensão adotado e o limite de carregamento, de modo que uma solução factível deve, necessariamente, aliviar o ramal do XFM1 e elevar o perfil de tensão no final do alimentador. O caso base ao longo do dia, empregado no Estudo~3, é apresentado na Seção~\ref{sec:dev-estudo3}.
+Os reguladores de tensão foram mantidos em operação automática, com os parâmetros originais do caso de teste. O caso base, sem \ac{GD}, foi simulado em regime permanente (modo \textit{snapshot}) e apresentou perdas ativas de 273,51\kW{}, tensão mínima de 0,9231\unid{pu} e tensão máxima de 1,0500\unid{pu}. Verificou-se ainda que o transformador XFM1, de 500\unid{kVA}, opera com carregamento de 105\,\% no caso base. Esses resultados indicam que o caso base já viola o limite inferior de tensão adotado e o limite de carregamento. Uma solução factível deve, portanto, aliviar o ramal do XFM1 e elevar o perfil de tensão no final do alimentador. O caso base ao longo do dia, empregado no Estudo~3, é apresentado na Seção~\ref{sec:dev-estudo3}.
 
 % =====================================================================
 \section{Simulação Computacional}
@@ -175,7 +175,7 @@ As simulações foram realizadas com o \ac{OpenDSS} \cite{Dugan:2022}, controlad
 \subsection{Organização dos estudos}
 \label{subsec:met-estudos}
 
-A simulação computacional foi organizada em três estudos de complexidade crescente, resumidos na Tab.~\ref{tab:estudos}. Cada estudo parte das conclusões do anterior: o Estudo~1 compara oito metaheurísticas em um problema com solução de referência conhecida; o Estudo~2 torna o problema mais difícil, com o fator de potência como variável, e investiga o efeito dos parâmetros dos três algoritmos que obtiveram melhor desempenho no Estudo~1; e o Estudo~3 verifica se as soluções obtidas para um único instante permanecem adequadas ao longo de um dia, empregando o algoritmo selecionado no Estudo~2 para otimizar a instalação de usinas fotovoltaicas. A implementação de cada estudo é descrita no Capítulo~\ref{cap:desenvolvimento}.
+A simulação computacional foi organizada em três estudos de complexidade crescente, resumidos na Tab.~\ref{tab:estudos}. Cada estudo parte das conclusões do anterior. O Estudo~1 compara oito metaheurísticas em um problema com solução de referência conhecida; o Estudo~2 torna o problema mais difícil, com o fator de potência como variável, e investiga o efeito dos parâmetros dos três algoritmos que obtiveram melhor desempenho no Estudo~1; e o Estudo~3 verifica se as soluções obtidas para um único instante permanecem adequadas ao longo de um dia, empregando o algoritmo selecionado no Estudo~2 para otimizar a instalação de usinas fotovoltaicas. A implementação de cada estudo é descrita no Capítulo~\ref{cap:desenvolvimento}.
 
 \begin{table}[htb]
 	\IBGEtab{%
@@ -211,14 +211,14 @@ Quanto à convergência numérica do fluxo de potência, foram mantidos os crit�
 \section{Métricas de Desempenho e Análise Estatística}
 \label{subsec:met-metricas}
 
-Como as metaheurísticas são estocásticas, cada configuração de algoritmo foi executada $R = 30$ vezes, com sementes do gerador de números pseudoaleatórios fixas e distintas, o que garante a reprodutibilidade integral dos experimentos. O critério de parada foi sempre o esgotamento de um orçamento de $T = 3000$ avaliações da função objetivo. A adoção de um orçamento fixo de avaliações, em vez de um número fixo de iterações, assegura comparação equitativa entre algoritmos com diferentes números de avaliações por iteração \cite{Derrac:2011}.
+Como as metaheurísticas são estocásticas, cada configuração de algoritmo foi executada $R = 30$ vezes, com sementes do gerador de números pseudoaleatórios fixas e distintas, para que os experimentos sejam integralmente reprodutíveis. O critério de parada foi sempre o esgotamento de um orçamento de $T = 3000$ avaliações da função objetivo. A adoção de um orçamento fixo de avaliações, em vez de um número fixo de iterações, assegura comparação equitativa entre algoritmos com diferentes números de avaliações por iteração \cite{Derrac:2011}.
 
 Sejam $f_r$ o melhor valor obtido na execução $r$, $h_r(t)$ o melhor valor encontrado até a $t$-ésima avaliação e $f^{*}$ o melhor valor conhecido para o problema, isto é, o menor valor entre o ótimo de referência (Seções~\ref{subsec:met-referencia} e~\ref{subsec:dev-ref-fp}) e todas as execuções realizadas. Para cada configuração, foram calculados a média, o desvio-padrão amostral, a mediana, o melhor e o pior valor de $\{f_r\}_{r=1}^{R}$, além do tempo médio de processamento por execução. A precisão é expressa pelo desvio relativo ao melhor valor conhecido,
 \begin{equation}
 	\label{eq:desvio-relativo}
 	\delta_r = 100\, \frac{f_r - f^{*}}{f^{*}} \quad (\%),
 \end{equation}
-resumido pela mediana e pelo percentil 90 das execuções. Considera-se bem-sucedida a execução cujo resultado final não excede em mais de $\tau$ o melhor valor conhecido, de modo que a taxa de sucesso é definida por
+resumido pela mediana e pelo percentil 90 das execuções. Considera-se bem-sucedida a execução cujo resultado final não excede em mais de $\tau$ o melhor valor conhecido. A taxa de sucesso é, então, definida por
 \begin{equation}
 	\label{eq:taxa-sucesso}
 	\mathrm{TS}_\tau = \frac{100}{R} \sum_{r=1}^{R} \mathbf{1}\!\left[f_r \leq (1+\tau)\, f^{*}\right] \quad (\%),
@@ -245,7 +245,7 @@ As comparações foram complementadas por testes estatísticos não paramétrico
 		\label{eq:wilson}
 		\mathrm{IC} = \frac{\hat{p} + \frac{z^2}{2R} \pm z\sqrt{\frac{\hat{p}(1-\hat{p})}{R} + \frac{z^2}{4R^2}}}{1 + \frac{z^2}{R}},
 	\end{equation}
-	em que $\hat{p}$ é a proporção de sucessos e $z = 1{,}96$. Com $R = 30$, a semiamplitude desse intervalo é de cerca de 15 a 18 pontos percentuais, o que limita as conclusões que podem ser extraídas de diferenças pequenas entre taxas de sucesso.
+	em que $\hat{p}$ é a proporção de sucessos e $z = 1{,}96$. Com $R = 30$, a semiamplitude desse intervalo é de cerca de 15 a 18 pontos percentuais; por isso, diferenças pequenas entre taxas de sucesso devem ser interpretadas com cautela.
 \end{itemize}
 
 Complementarmente, são analisadas as curvas de convergência (mediana de $h_r(t)$ ao longo das avaliações), os diagramas de caixa da distribuição de $f_r$ e a frequência das soluções finais (pares de barras) encontradas.
@@ -254,4 +254,4 @@ Complementarmente, são analisadas as curvas de convergência (mediana de $h_r(t
 \section{Análise e Validação dos Resultados}
 \label{sec:met-validacao}
 
-A validação das soluções foi conduzida em quatro níveis. No primeiro, as soluções finais das metaheurísticas foram comparadas com o ótimo de referência obtido por enumeração dos pares de barras, o que permite avaliar não apenas o desempenho relativo entre os algoritmos, mas também a distância absoluta ao ótimo. No segundo, as melhores soluções foram novamente simuladas a partir da recompilação completa do circuito, verificando-se a coincidência das perdas com os valores obtidos durante a otimização e a ausência de qualquer termo de penalidade, isto é, o atendimento simultâneo às restrições de tensão, carregamento e penetração. No terceiro, foram analisados os perfis de tensão em função da distância à subestação, o carregamento do transformador XFM1 e a redução percentual das perdas em relação ao caso base, de modo a interpretar fisicamente as localizações escolhidas. No quarto, as soluções obtidas para o instante de carga nominal foram simuladas ao longo de dias típico e crítico, o que verifica sua validade fora da condição para a qual foram otimizadas.
+A validação das soluções foi conduzida em quatro níveis. No primeiro, as soluções finais das metaheurísticas foram comparadas com o ótimo de referência obtido por enumeração dos pares de barras, para medir a distância absoluta de cada algoritmo ao ótimo. No segundo, as melhores soluções foram novamente simuladas a partir da recompilação completa do circuito, verificando-se a coincidência das perdas com os valores obtidos durante a otimização e a ausência de qualquer termo de penalidade, isto é, o atendimento simultâneo às restrições de tensão, carregamento e penetração. No terceiro, foram analisados os perfis de tensão em função da distância à subestação, o carregamento do transformador XFM1 e a redução percentual das perdas em relação ao caso base, para interpretar fisicamente as localizações escolhidas. No quarto, as soluções obtidas para o instante de carga nominal foram simuladas ao longo de dias típico e crítico, para verificar sua validade fora da condição para a qual foram otimizadas.

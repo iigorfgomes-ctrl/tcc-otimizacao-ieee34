@@ -9,7 +9,7 @@ Este capítulo apresenta os fundamentos teóricos que sustentam a metodologia de
 
 Os sistemas de distribuição primária operam, em sua maioria, com topologia radial, isto é, cada barra é alimentada por um único caminho a partir da subestação. Diferentemente dos sistemas de transmissão, apresentam elevada relação $R/X$ dos condutores, desequilíbrio entre fases decorrente de ramais monofásicos e bifásicos, cargas distribuídas ao longo dos trechos e linhas sem transposição \cite{Kersting:2017}. Essas características tornam inadequadas as simplificações usuais da análise de transmissão, como a representação monofásica equivalente e o desacoplamento entre potência ativa e módulo da tensão, e exigem modelos polifásicos.
 
-O alimentador IEEE 34 barras \cite{Kersting:1991} é um alimentador real localizado no estado do Arizona (EUA), com tensão nominal de 24,9\kV{}. É caracterizado por grande extensão e carregamento leve, o que resulta em quedas de tensão expressivas e na necessidade de dois reguladores de tensão em série no tronco principal. Possui ainda um transformador abaixador para 4,16\kV{} que alimenta um pequeno ramal, cargas desequilibradas, concentradas e distribuídas, com diferentes modelos de dependência da tensão, e dois bancos de capacitores \cite{Kersting:1991,Kersting:2017}. Essas particularidades o tornam um caso clássico para a validação de métodos de fluxo de potência e de planejamento em redes desequilibradas.
+O alimentador IEEE 34 barras \cite{Kersting:1991} é um alimentador real localizado no estado do Arizona (EUA), com tensão nominal de 24,9\kV{}. É caracterizado por grande extensão e carregamento leve. Por isso, apresenta quedas de tensão acentuadas e exige dois reguladores de tensão em série no tronco principal. Possui ainda um transformador abaixador para 4,16\kV{} que alimenta um pequeno ramal, cargas desequilibradas, concentradas e distribuídas, com diferentes modelos de dependência da tensão, e dois bancos de capacitores \cite{Kersting:1991,Kersting:2017}. Essas particularidades o tornam um caso clássico para a validação de métodos de fluxo de potência e de planejamento em redes desequilibradas.
 
 % =====================================================================
 \section{Fluxo de Potência}
@@ -73,7 +73,7 @@ utilizando a fatoração esparsa de $\mathbf{Y}\sub{sys}$, que permanece constan
 	\max_{n \in \mathcal{N}} \frac{\left|V_n^{(\kappa+1)} - V_n^{(\kappa)}\right|}{V_{n}^{\mathrm{base}}} < \varepsilon.
 \end{equation}
 
-Elementos de controle, como os reguladores de tensão, atuam em um laço externo: após a convergência do fluxo de potência, cada controle verifica sua condição de atuação e, havendo mudança de estado (por exemplo, de \textit{tap}), o fluxo é novamente resolvido, até que nenhum controle altere seu estado ou se atinja o número máximo de iterações de controle \cite{Dugan:2022}. Como o estado final dos controles depende da condição inicial, uma sequência de soluções com dados diferentes pode conduzir a posições de \textit{tap} distintas para um mesmo ponto de operação, aspecto tratado na implementação descrita na Seção~\ref{subsec:met-arquitetura}.
+Elementos de controle, como os reguladores de tensão, atuam em um laço externo: após a convergência do fluxo de potência, cada controle verifica sua condição de atuação e, havendo mudança de estado (por exemplo, de \textit{tap}), o fluxo é novamente resolvido, até que nenhum controle altere seu estado ou se atinja o número máximo de iterações de controle \cite{Dugan:2022}. Como o estado final dos controles depende da condição inicial, uma sequência de soluções com dados diferentes pode conduzir a posições de \textit{tap} distintas para um mesmo ponto de operação, questão tratada na implementação descrita na Seção~\ref{subsec:met-arquitetura}.
 
 % =====================================================================
 \section{Modelos de Carga}
@@ -110,14 +110,14 @@ recalculada a cada iteração da Eq.~\eqref{eq:opendss-iteracao}. No modo de fat
 	\label{eq:gd-q}
 	Q_{\mathrm{GD}} = P_{\mathrm{GD}} \tan\varphi, \qquad |\tan\varphi| \leq \tan(\arccos \mathrm{fp}\sub{min}),
 \end{equation}
-em que o sinal de $\tan\varphi$ indica o sentido do reativo: positivo quando a unidade fornece potência reativa à rede (operação sobre-excitada, ou capacitiva) e negativo quando a absorve (subexcitada, ou indutiva). Com fator de potência unitário, $Q_{\mathrm{GD}} = 0$ e a unidade injeta apenas potência ativa, modo que corresponde ao padrão de fábrica de grande parte dos inversores fotovoltaicos. A norma IEEE 1547 prevê, além do fator de potência fixo, modos como \textit{volt-var} e potência reativa constante \cite{IEEE:1547-2018}, e a NBR 16149 exige que inversores acima de 6\kW{} possam operar com fator de potência ajustável de 0,90 indutivo a 0,90 capacitivo, o que corresponde a $|\tan\varphi| \leq 0{,}484$ \cite{ABNT:NBR16149}. A parametrização por $\tan\varphi$ é preferível à do próprio fator de potência em problemas de otimização, pois varia continuamente entre absorção e fornecimento, ao passo que o fator de potência vale 1 nos dois sentidos e perde a informação do sinal.
+em que o sinal de $\tan\varphi$ indica o sentido do reativo: positivo quando a unidade fornece potência reativa à rede (operação sobre-excitada, ou capacitiva) e negativo quando a absorve (subexcitada, ou indutiva). Com fator de potência unitário, $Q_{\mathrm{GD}} = 0$ e a unidade injeta apenas potência ativa, modo que corresponde ao padrão de fábrica de grande parte dos inversores fotovoltaicos. A norma IEEE 1547 prevê, além do fator de potência fixo, modos como \textit{volt-var} e potência reativa constante \cite{IEEE:1547-2018}, e a NBR 16149 exige que inversores acima de 6\kW{} possam operar com fator de potência ajustável de 0,90 indutivo a 0,90 capacitivo, faixa correspondente a $|\tan\varphi| \leq 0{,}484$ \cite{ABNT:NBR16149}. A parametrização por $\tan\varphi$ é preferível à do próprio fator de potência em problemas de otimização, pois varia continuamente entre absorção e fornecimento, ao passo que o fator de potência vale 1 nos dois sentidos e perde a informação do sinal.
 
 Em uma usina fotovoltaica, a potência ativa disponível em cada instante é proporcional à irradiância no plano dos módulos e, descontadas as perdas do sistema, pode ser escrita como $P_{\mathrm{GD}}(h) = P\sub{inst}\, g(h)$, em que $P\sub{inst}$ é a potência instalada, em kWp, e $g(h)$ é a produção por unidade de potência instalada no instante $h$, em kW/kWp. A curva $g(h)$ depende do local, da orientação dos módulos e das condições do céu, e é usualmente obtida de séries de irradiância medidas ou estimadas por satélite \cite{JRC:PVGIS}.
 
 \subsection{Reguladores de tensão}
 \label{subsec:ft-reguladores}
 
-Os reguladores de tensão de distribuição são autotransformadores com comutação de \textit{tap} sob carga, tipicamente com 32 degraus de 0,625\,\% em torno da posição neutra, o que corresponde a uma faixa de regulação de $\pm 10\,\%$ \cite{Kersting:2017}. A relação de transformação é dada por
+Os reguladores de tensão de distribuição são autotransformadores com comutação de \textit{tap} sob carga, tipicamente com 32 degraus de 0,625\,\% em torno da posição neutra, totalizando uma faixa de regulação de $\pm 10\,\%$ \cite{Kersting:2017}. A relação de transformação é dada por
 \begin{equation}
 	\label{eq:regulador-tap}
 	a = 1 + 0{,}00625\, n_{\mathrm{tap}}, \qquad n_{\mathrm{tap}} \in \{-16, \ldots, +16\}.
@@ -137,7 +137,7 @@ em que $R'$ e $X'$ são os ajustes do compensador, em volts. O \textit{tap} é a
 \subsection{Perdas ativas}
 \label{subsec:ft-perdas}
 
-A redução de perdas é um objetivo de relevância prática: em 2025, as perdas de energia elétrica no Brasil somaram 115,4\unid{TWh}, cerca de 14,7\,\% da oferta interna de 783,3\unid{TWh} \cite{EPE:2026}. Esse montante agrega perdas técnicas e não técnicas, da transmissão e da distribuição; o presente trabalho trata apenas das perdas técnicas, isto é, da energia dissipada nos condutores e transformadores do alimentador.
+A redução de perdas tem relevância prática. Em 2025, as perdas de energia elétrica no Brasil somaram 115,4\unid{TWh}, cerca de 14,7\,\% da oferta interna de 783,3\unid{TWh} \cite{EPE:2026}. Esse montante agrega perdas técnicas e não técnicas, da transmissão e da distribuição; o presente trabalho trata apenas das perdas técnicas, isto é, da energia dissipada nos condutores e transformadores do alimentador.
 
 As perdas ativas de um alimentador correspondem à soma das perdas por efeito Joule em seus ramos, ou, equivalentemente, à parte real da soma das potências injetadas em todas as barras:
 \begin{equation}
@@ -161,7 +161,7 @@ sendo $r_{ij}$ a parte real do elemento $ij$ da matriz de impedâncias nodal $\m
 	\label{eq:pgd-otima}
 	P_{\mathrm{GD},i}^{\mathrm{opt}} = P_{D,i} + \frac{1}{\alpha_{ii}}\left[ \beta_{ii}\, Q_i - \sum_{\substack{j=1\\ j\neq i}}^{n}\left(\alpha_{ij}P_j - \beta_{ij}Q_j\right) \right],
 \end{equation}
-em que $P_{D,i}$ é a demanda ativa local. A Eq.~\eqref{eq:perdas-exatas} é quadrática nas injeções, o que explica o comportamento em ``U'' das perdas em função da potência da \ac{GD}: as perdas decrescem até um mínimo, associado ao atendimento local da demanda a jusante, e voltam a crescer quando o excedente passa a fluir em sentido reverso. A expressão~\eqref{eq:pgd-otima}, entretanto, pressupõe rede monofásica equivalente, uma única unidade e ausência de controles, razão pela qual, neste trabalho, a otimização é realizada diretamente sobre o modelo completo do simulador.
+em que $P_{D,i}$ é a demanda ativa local. A Eq.~\eqref{eq:perdas-exatas} é quadrática nas injeções; por isso, as perdas apresentam comportamento em ``U'' em função da potência da \ac{GD}. Elas decrescem até um mínimo, associado ao atendimento local da demanda a jusante, e voltam a crescer quando o excedente passa a fluir em sentido reverso. A expressão~\eqref{eq:pgd-otima}, entretanto, pressupõe rede monofásica equivalente, uma única unidade e ausência de controles, razão pela qual, neste trabalho, a otimização é realizada diretamente sobre o modelo completo do simulador.
 
 \subsection{Elevação de tensão}
 \label{subsec:ft-elevacao-tensao}
@@ -171,7 +171,7 @@ Considerando-se o sistema de duas barras da Fig.~\ref{fig:duas-barras}, no qual 
 	\label{eq:delta-v}
 	\Delta V = |V_2| - |V_1| \approx \frac{R\,P + X\,Q}{|V_2|}.
 \end{equation}
-Em redes de distribuição, nas quais $R$ é comparável ou superior a $X$, a injeção de potência ativa é a principal causa de elevação de tensão, e a absorção de reativos ($Q < 0$) é um meio de mitigá-la. Essa mitigação não é gratuita: o reativo absorvido passa a ser suprido pela rede, o que aumenta a corrente nos ramos e, pela Eq.~\eqref{eq:perdas}, as perdas. Existe, portanto, um compromisso entre a potência ativa que pode ser injetada sem violar o limite de tensão e as perdas associadas ao reativo necessário para viabilizá-la. A Eq.~\eqref{eq:delta-v} também mostra que o efeito é tanto maior quanto mais distante eletricamente da subestação estiver a unidade, isto é, quanto maior a impedância acumulada até o ponto de conexão.
+Em redes de distribuição, nas quais $R$ é comparável ou superior a $X$, a injeção de potência ativa é a principal causa de elevação de tensão, e a absorção de reativos ($Q < 0$) é um meio de mitigá-la. Por outro lado, o reativo absorvido passa a ser suprido pela rede e aumenta a corrente nos ramos e, pela Eq.~\eqref{eq:perdas}, as perdas. Há, portanto, uma relação de compromisso entre a potência ativa que pode ser injetada sem violar o limite de tensão e as perdas associadas ao reativo necessário para viabilizá-la. A Eq.~\eqref{eq:delta-v} também mostra que o efeito é tanto maior quanto mais distante eletricamente da subestação estiver a unidade, isto é, quanto maior a impedância acumulada até o ponto de conexão.
 
 \begin{figure}[htb]
 	\caption{\label{fig:duas-barras}Sistema de duas barras com geração distribuída.}
@@ -237,7 +237,7 @@ em que $\vetor{z}$ reúne as variáveis discretas (localização), $\vetor{y}$ a
 \end{equation}
 com pesos $\lambda_j > 0$ e expoente $\gamma \geq 1$. Pesos suficientemente elevados fazem com que qualquer solução factível seja preferida a qualquer solução infactível, sem impedir que a busca atravesse regiões infactíveis durante a exploração. A função objetivo da Eq.~\eqref{eq:fo-penalizada} é um caso particular da Eq.~\eqref{eq:penalidade} com $\gamma = 1$.
 
-Por ser não convexo e conter variáveis discretas, esse problema pode apresentar múltiplos ótimos locais, o que motiva o uso de métodos de busca global. O teorema \textit{No Free Lunch} \cite{Wolpert:1997} estabelece, contudo, que nenhum algoritmo de busca é superior a outro quando o desempenho é ponderado igualmente sobre todos os problemas possíveis. Decorre daí que a escolha de um método para uma classe específica de problemas deve ser fundamentada em comparação experimental criteriosa, objeto deste trabalho.
+Por ser não convexo e conter variáveis discretas, esse problema pode apresentar múltiplos ótimos locais; por isso, empregam-se métodos de busca global. O teorema \textit{No Free Lunch} \cite{Wolpert:1997} estabelece, contudo, que nenhum algoritmo de busca é superior a outro quando o desempenho é ponderado igualmente sobre todos os problemas possíveis. Decorre daí que a escolha de um método para uma classe específica de problemas deve se basear em comparação experimental, objeto deste trabalho.
 
 % =====================================================================
 \section{Metaheurísticas}
@@ -286,7 +286,7 @@ O \ac{GWO} modela a hierarquia e a caça de uma alcateia \cite{Mirjalili:2014}. 
 	\vetor{y}_\ell = \vetor{x}_\ell - \vetor{A}_\ell \odot \vetor{d}_\ell, \qquad
 	\vetor{x}_i^{t+1} = \frac{\vetor{y}_\alpha + \vetor{y}_\beta + \vetor{y}_\delta}{3},
 \end{equation}
-com $\vetor{A} = 2a\,\vetor{r}_1 - a$ e $\vetor{C} = 2\vetor{r}_2$. O parâmetro $a$ decresce linearmente de 2 a 0; enquanto $|A| > 1$ predomina a exploração e, quando $|A| < 1$, os lobos convergem para a presa. Como o perfil de decaimento de $a$ define a transição entre exploração e intensificação, foram propostas variantes não lineares, como a de \citeonline{Mittal:2016}, em que $a$ decai de forma quadrática e permanece elevado por mais tempo no início da busca.
+com $\vetor{A} = 2a\,\vetor{r}_1 - a$ e $\vetor{C} = 2\vetor{r}_2$. O parâmetro $a$ decresce linearmente de 2 a 0; enquanto $|A| > 1$ predomina a exploração e, quando $|A| < 1$, os lobos convergem para a presa. Como o perfil de decaimento de $a$ define a transição entre exploração e intensificação, foram propostas variantes não lineares, como a de \citeonline{Mittal:2016}, em que $a$ decai quadraticamente e permanece elevado por mais tempo no início da busca.
 
 \subsection{Algoritmo de Otimização da Baleia (WOA)}
 \label{subsec:ft-woa}
@@ -342,7 +342,7 @@ Na fase do aluno, cada aluno interage com outro aluno $k$ sorteado:
 	\label{eq:tlbo-aluno}
 	\vetor{x}_i^{\mathrm{novo}} = \begin{cases} \vetor{x}_i + \vetor{r} \odot \left(\vetor{x}_i - \vetor{x}_k\right), & \text{se } f(\vetor{x}_i) < f(\vetor{x}_k), \\ \vetor{x}_i + \vetor{r} \odot \left(\vetor{x}_k - \vetor{x}_i\right), & \text{caso contrário.} \end{cases}
 \end{equation}
-Em ambas as fases, a nova solução é aceita somente se melhorar a função objetivo, de modo que cada aluno consome duas avaliações por iteração.
+Em ambas as fases, a nova solução é aceita somente se melhorar a função objetivo; assim, cada aluno consome duas avaliações por iteração.
 
 % =====================================================================
 \section{Avaliação Experimental de Algoritmos Estocásticos}
@@ -358,12 +358,12 @@ Duas dimensões do desempenho são usualmente distinguidas: a qualidade da solu�
 	\label{eq:ert-ft}
 	\mathrm{ERT}(f\sub{alvo}) = \frac{\text{total de avaliações gastas em todas as execuções}}{\text{número de execuções que atingiram } f\sub{alvo}},
 \end{equation}
-que estima o número médio de avaliações necessárias para atingir o alvo caso o algoritmo seja reiniciado de forma independente a cada falha. O \ac{ERT} penaliza, em uma única medida, a lentidão das execuções bem-sucedidas e a frequência das malsucedidas.
+que estima o número médio de avaliações necessárias para atingir o alvo caso o algoritmo seja reiniciado independentemente a cada falha. O \ac{ERT} penaliza, em uma única medida, a lentidão das execuções bem-sucedidas e a frequência das malsucedidas.
 
 \subsection{Ajuste de parâmetros}
 \label{subsec:ft-ajuste}
 
-O desempenho de uma metaheurística depende de seus parâmetros, como o tamanho da população e as intensidades de mutação e cruzamento. O ajuste pode ser feito variando um parâmetro por vez, com os demais fixos, o que revela o efeito isolado de cada um, mas não as interações entre eles; ou por planejamentos fatoriais, que testam combinações de valores ao custo de um número de configurações que cresce exponencialmente com o número de parâmetros. Em ambos os casos, a configuração escolhida é aquela com melhor desempenho estimado em um número finito de execuções. Se o mesmo conjunto de execuções for usado para escolher e para avaliar a configuração, a estimativa é enviesada de forma otimista: entre muitas configurações de desempenho semelhante, tende a ser escolhida a que foi favorecida pelo acaso, fenômeno conhecido como maldição do vencedor (\textit{winner's curse}). Analogamente à separação entre dados de treinamento e de teste em aprendizado de máquina, a estimativa não enviesada exige que a configuração escolhida seja avaliada em execuções independentes, com sementes do gerador de números aleatórios não utilizadas na escolha.
+O desempenho de uma metaheurística depende de seus parâmetros, como o tamanho da população e as intensidades de mutação e cruzamento. O ajuste pode ser feito variando um parâmetro por vez, com os demais fixos, procedimento que mostra o efeito isolado de cada um, mas não as interações entre eles; ou por planejamentos fatoriais, que testam combinações de valores ao custo de um número de configurações que cresce exponencialmente com o número de parâmetros. Em ambos os casos, a configuração escolhida é aquela com melhor desempenho estimado em um número finito de execuções. Se o mesmo conjunto de execuções for usado para escolher e para avaliar a configuração, a estimativa é enviesada de forma otimista: entre muitas configurações de desempenho semelhante, tende a ser escolhida a que foi favorecida pelo acaso, fenômeno conhecido como maldição do vencedor (\textit{winner's curse}). Analogamente à separação entre dados de treinamento e de teste em aprendizado de máquina, a estimativa não enviesada exige que a configuração escolhida seja avaliada em execuções independentes, com sementes do gerador de números aleatórios não utilizadas na escolha.
 
 \subsection{Testes estatísticos não paramétricos}
 \label{subsec:ft-testes}
@@ -380,7 +380,7 @@ Para comparar $k \geq 3$ algoritmos sobre os mesmos $R$ casos, emprega-se o test
 	\label{eq:friedman}
 	\chi^2_F = \frac{12R}{k(k+1)}\left[\sum_{j=1}^{k} \bar{R}_j^{\,2} - \frac{k(k+1)^2}{4}\right]
 \end{equation}
-segue aproximadamente a distribuição qui-quadrado com $k - 1$ graus de liberdade sob a hipótese nula de desempenho equivalente. Rejeitada essa hipótese, os pares de algoritmos são comparados por um pós-teste. Como a realização de $m$ testes simultâneos aumenta a probabilidade de ao menos uma falsa rejeição, os valores-$p$ são corrigidos pelo procedimento de Holm \cite{Holm:1979}: ordenados de forma crescente, $p_{(1)} \leq \cdots \leq p_{(m)}$, rejeitam-se sucessivamente as hipóteses enquanto $p_{(i)} \leq \alpha/(m - i + 1)$.
+segue aproximadamente a distribuição qui-quadrado com $k - 1$ graus de liberdade sob a hipótese nula de desempenho equivalente. Rejeitada essa hipótese, os pares de algoritmos são comparados por um pós-teste. Como a realização de $m$ testes simultâneos aumenta a probabilidade de ao menos uma falsa rejeição, os valores-$p$ são corrigidos pelo procedimento de Holm \cite{Holm:1979}: ordenados em ordem crescente, $p_{(1)} \leq \cdots \leq p_{(m)}$, rejeitam-se sucessivamente as hipóteses enquanto $p_{(i)} \leq \alpha/(m - i + 1)$.
 
 Por fim, as taxas de sucesso são proporções estimadas a partir de $R$ execuções e devem ser acompanhadas de intervalos de confiança. O intervalo de Wilson \cite{Wilson:1927}, apresentado na Eq.~\eqref{eq:wilson}, é preferível ao intervalo normal usual por manter a cobertura nominal mesmo com proporções próximas de 0 ou 1 e amostras pequenas.
 
@@ -388,7 +388,7 @@ Por fim, as taxas de sucesso são proporções estimadas a partir de $R$ execuç
 \section{Simulação de Séries Temporais}
 \label{sec:ft-series}
 
-Os estudos em regime permanente consideram um único ponto de operação, em geral a carga máxima. Em redes com geração fotovoltaica, entretanto, a demanda e a geração variam ao longo do dia de forma não coincidente, e a condição mais severa para cada critério ocorre em instantes diferentes: as perdas e a subtensão tendem a ser máximas no pico de carga, enquanto a sobretensão e o fluxo reverso tendem a ser máximos com carga leve e geração elevada. A simulação de séries temporais quase estática representa essa variação por uma sequência de soluções de fluxo de potência, uma para cada intervalo de tempo, com as cargas e as gerações definidas por curvas, e com o estado dos elementos de controle, como os \textit{taps} dos reguladores, transferido de um intervalo para o seguinte \cite{Dugan:2022}. Cada solução é estática, de modo que a dinâmica elétrica é desprezada, mas a evolução dos controles discretos ao longo do tempo é preservada. No \ac{OpenDSS}, essa simulação é disponibilizada pelos modos diário e anual, com as cargas associadas a curvas (\texttt{LoadShape}), e pode ser reproduzida por meio de um multiplicador global aplicado às cargas em cada intervalo.
+Os estudos em regime permanente consideram um único ponto de operação, em geral a carga máxima. Em redes com geração fotovoltaica, entretanto, a demanda e a geração variam ao longo do dia sem coincidir, e a condição mais severa para cada critério ocorre em instantes diferentes: as perdas e a subtensão tendem a ser máximas no pico de carga, enquanto a sobretensão e o fluxo reverso tendem a ser máximos com carga leve e geração elevada. A simulação de séries temporais quase estática representa essa variação por uma sequência de soluções de fluxo de potência, uma para cada intervalo de tempo, com as cargas e as gerações definidas por curvas, e com o estado dos elementos de controle, como os \textit{taps} dos reguladores, transferido de um intervalo para o seguinte \cite{Dugan:2022}. Cada solução é estática; a dinâmica elétrica é desprezada, mas a evolução dos controles discretos ao longo do tempo é preservada. No \ac{OpenDSS}, essa simulação é disponibilizada pelos modos diário e anual, com as cargas associadas a curvas (\texttt{LoadShape}), e pode ser reproduzida por meio de um multiplicador global aplicado às cargas em cada intervalo.
 
 % =====================================================================
 \section{Ferramentas Computacionais}
@@ -397,7 +397,7 @@ Os estudos em regime permanente consideram um único ponto de operação, em ger
 \subsection{OpenDSS}
 \label{subsec:ft-opendss}
 
-O \ac{OpenDSS} é um simulador de sistemas de distribuição desenvolvido pelo \ac{EPRI} e disponibilizado como software livre \cite{Dugan:2022}. Foi concebido para dar suporte a estudos de integração de \ac{GD}, eficiência energética e redes inteligentes, oferecendo modos de solução em regime permanente (\textit{snapshot}), séries temporais quase estáticas, curto-circuito e análise harmônica \cite{Dugan:2022}. Os circuitos são descritos por uma linguagem de comandos textual (por exemplo, \texttt{new}, \texttt{edit}, \texttt{solve}), e o motor de cálculo é acessível por meio de uma interface \ac{COM} ou de uma biblioteca dinâmica (\ac{DLL}), o que permite controlá-lo a partir de linguagens externas.
+O \ac{OpenDSS} é um simulador de sistemas de distribuição desenvolvido pelo \ac{EPRI} e disponibilizado como software livre \cite{Dugan:2022}. Foi concebido para dar suporte a estudos de integração de \ac{GD}, eficiência energética e redes inteligentes, oferecendo modos de solução em regime permanente (\textit{snapshot}), séries temporais quase estáticas, curto-circuito e análise harmônica \cite{Dugan:2022}. Os circuitos são descritos por uma linguagem de comandos textual (por exemplo, \texttt{new}, \texttt{edit}, \texttt{solve}), e o motor de cálculo é acessível por meio de uma interface \ac{COM} ou de uma biblioteca dinâmica (\ac{DLL}), pelas quais pode ser controlado a partir de linguagens externas.
 
 \subsection{Interfaces Python}
 \label{subsec:ft-python}
