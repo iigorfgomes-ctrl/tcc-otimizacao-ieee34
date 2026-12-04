@@ -84,12 +84,3 @@ pip install -r requirements.txt
 ### 3. Notebook
 
 Abra `ieee34_demo.ipynb` no VS Code ou no Jupyter e execute as células em ordem. A seção 7 depende de variáveis criadas nas seções 1.1, 4 e 6.1. A seção 8 depende das seções 1, 4 e 6.1 (não depende da 7); o experimento completo leva cerca de 15 a 30 min na primeira vez e depois é carregado de `resultados_metaheuristicas/` (use `RAPIDO = True` para um teste curto ou `RECALCULAR = True` para refazer).
-
-## Próximos passos
-
-- [ ] Capacidade de hospedagem (hosting capacity) com mais critérios
-- [ ] Dados de irradiância (NASA POWER, all-sky) e painéis bifaciais (albedo)
-- [ ] Otimização clássica do local e da potência da GD (Gurobi, AMPL)
-- [ ] Metaheurísticas (DEAP, PySwarms), começando por um problema simples
-- [ ] Comparação com o HOMER
-- [ ] Revisão bibliográfica em [`artigos/`](artigos/)
