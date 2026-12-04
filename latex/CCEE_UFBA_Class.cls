@@ -9,8 +9,8 @@
 \LoadClass[
 % -- opções da classe memoir --
 12pt,				% tamanho da fonte
-openright,			% capítulos começam em pág ímpar (insere página vazia caso preciso)
-twoside,			% para impressão em recto e verso. Oposto a oneside
+openany,			% capítulos começam na página seguinte (sem páginas em branco)
+oneside,			% impressão só na frente (sem páginas em branco)
 a4paper,			% tamanho do papel. 
 % -- opções da classe abntex2 --
 %chapter=TITLE,		% títulos de capítulos convertidos em letras maiúsculas

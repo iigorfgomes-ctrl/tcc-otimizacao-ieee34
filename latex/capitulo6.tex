@@ -1,7 +1,7 @@
 \chapter{Resultados Obtidos}
 \label{cap:resultados}
 
-Este capítulo apresenta e discute os resultados dos três estudos descritos no Capítulo~\ref{cap:desenvolvimento}, na mesma ordem. Inicialmente, caracteriza-se o caso base, em regime permanente e ao longo do dia. Em seguida, são apresentados a comparação das oito metaheurísticas (Estudo~1), o efeito do controle de reativo e dos parâmetros dos algoritmos (Estudo~2) e a avaliação das soluções ao longo de um dia (Estudo~3). O capítulo se encerra com uma síntese dos resultados e do custo computacional. Salvo indicação em contrário, os valores de $f$ correspondem a soluções factíveis e, portanto, coincidem com as perdas ativas, em quilowatts, ou com a energia perdida no dia, em quilowatts-hora.
+Este capítulo apresenta e discute os resultados dos três estudos descritos no Capítulo~\ref{cap:metodologia}, na mesma ordem. Inicialmente, caracteriza-se o caso base, em regime permanente e ao longo do dia. Em seguida, são apresentados a comparação das oito metaheurísticas (Estudo~1), o efeito do controle de reativo e dos parâmetros dos algoritmos (Estudo~2) e a avaliação das soluções ao longo de um dia (Estudo~3). O capítulo se encerra com uma síntese dos resultados e do custo computacional. Salvo indicação em contrário, os valores de $f$ correspondem a soluções factíveis e, portanto, coincidem com as perdas ativas, em quilowatts, ou com a energia perdida no dia, em quilowatts-hora.
 
 % =====================================================================
 \section{Caso Base}
@@ -42,15 +42,15 @@ A Fig.~\ref{fig:s10-caso-base} mostra o comportamento do caso base ao longo dos 
 \section{Estudo 1: Alocação com Fator de Potência Unitário}
 \label{sec:res-estudo1}
 
-\subsection{Ótimo de referência e estrutura do espaço de busca}
+\subsection{Valor de referência e estrutura do espaço de busca}
 \label{subsec:res-ref1}
 
-A enumeração dos 406 pares de barras levou cerca de 1 a 2\unid{min} e resultou no ótimo de referência com uma unidade de 1028\kW{} na barra 844 e outra de 444\kW{} na barra 890, com perdas de 19,63\kW{}, isto é, 92,8\,\% abaixo do caso base. Apenas 28 dos 406 pares admitem alguma solução factível, e todos eles contêm a barra 890. Isso decorre da sobrecarga do XFM1 no caso base. Como o transformador alimenta o ramal de 4,16\kV{} que termina na barra 890, a única forma de aliviá-lo é injetar potência a jusante dele. Assim, em toda solução factível, uma das unidades fica na barra 890, e resta escolher a localização da segunda.
+A enumeração dos 406 pares de barras levou cerca de 1 a 2\unid{min} e resultou no valor de referência com uma unidade de 1028\kW{} na barra 844 e outra de 444\kW{} na barra 890, com perdas de 19,63\kW{}, isto é, 92,8\,\% abaixo do caso base. Apenas 28 dos 406 pares admitem alguma solução factível, e todos eles contêm a barra 890. Isso decorre da sobrecarga do XFM1 no caso base. Como o transformador alimenta o ramal de 4,16\kV{} que termina na barra 890, a única forma de aliviá-lo é injetar potência a jusante dele. Assim, em toda solução factível, uma das unidades fica na barra 890, e resta escolher a localização da segunda.
 
 A Fig.~\ref{fig:s8-melhor-por-barra} mostra, para cada barra, as menores perdas obtidas com uma das unidades nela e a outra no melhor local possível. As perdas diminuem quase monotonicamente com a distância à subestação. Com a segunda unidade nas barras próximas à fonte (800 a 806), as perdas ficam em cerca de 94\kW{}, valor próximo ao de uma única unidade em 890; no trecho final do tronco, entre 55 e 58\unid{km}, elas caem para menos de 22\kW{}. Os oito melhores pares, listados na Tab.~\ref{tab:melhores-pares}, combinam a barra 890 com barras desse trecho, com potências quase idênticas e perdas que diferem em menos de 2\kW{}. Esse comportamento é coerente com a análise da Seção~\ref{subsec:ft-perdas}, pois a redução de perdas é maior quando a injeção ocorre próxima ao centro de carga do final do alimentador e reduz a corrente em toda a extensão do tronco.
 
 \begin{figure}[htb]
-	\caption{\label{fig:s8-melhor-por-barra}Menores perdas obtidas com uma das GDs em cada barra e a outra no melhor local possível, em função da distância da barra à subestação (Estudo 1).}
+	\caption[Menores perdas obtidas com uma das GDs em cada barra e a outra no melhor local possível (Estudo 1).]{\label{fig:s8-melhor-por-barra}Menores perdas obtidas com uma das GDs em cada barra e a outra no melhor local possível, em função da distância da barra à subestação (Estudo 1). Os losangos marcam as barras do valor de referência (844 e 890), e a linha tracejada, as perdas correspondentes.}
 	\begin{center}
 		\includegraphics[width=0.9\linewidth]{./Figuras/s8-melhor-por-barra.pdf}
 	\end{center}
@@ -84,7 +84,7 @@ A Fig.~\ref{fig:s8-melhor-por-barra} mostra, para cada barra, as menores perdas 
 \subsection{Desempenho das metaheurísticas}
 \label{subsec:res-desempenho1}
 
-A Tab.~\ref{tab:estatisticas-estudo1} apresenta as estatísticas das 30 execuções de cada algoritmo. A melhor execução do \ac{PSO} atingiu $f = 19{,}626$\kW{}, ligeiramente abaixo do ótimo de referência (19,628\kW{}), e passou a ser o melhor valor conhecido, $f^{*}$. A diferença, de 0,002\kW{}, decorre de a penalidade de tensão ser contínua e aceitar violações da ordem de $3 \times 10^{-7}$\unid{pu}, desprezíveis diante da tolerância de convergência do fluxo de potência; na prática, as duas soluções são equivalentes. O limiar de sucesso a 1\,\% é, assim, de 19,822\kW{}.
+A Tab.~\ref{tab:estatisticas-estudo1} apresenta as estatísticas das 30 execuções de cada algoritmo. A melhor execução do \ac{PSO} atingiu $f = 19{,}626$\kW{}, ligeiramente abaixo do valor de referência (19,628\kW{}), e passou a ser o melhor valor conhecido, $f^{*}$. A diferença, de 0,002\kW{}, decorre de a penalidade de tensão ser contínua e aceitar violações da ordem de $3 \times 10^{-7}$\unid{pu}, desprezíveis diante da tolerância de convergência do fluxo de potência; na prática, as duas soluções são equivalentes. O limiar de sucesso a 1\,\% é, assim, de 19,822\kW{}.
 
 \begin{table}[htb]
 	\IBGEtab{%
@@ -95,7 +95,7 @@ A Tab.~\ref{tab:estatisticas-estudo1} apresenta as estatísticas das 30 execuç�
 		\setlength{\tabcolsep}{4pt}
 		\begin{tabular}{lccccccc}
 			\toprule
-			\textbf{Algoritmo} & \textbf{Média} & \textbf{Desvio} & \textbf{Mediana} & \textbf{Melhor} & \textbf{Pior} & \textbf{TS$_{1\%}$} & \textbf{Aval. até} \\
+			\textbf{Algoritmo} & \textbf{Média} & \textbf{$\pm$\,Desvio} & \textbf{Mediana} & \textbf{Melhor} & \textbf{Pior} & \textbf{TS$_{1\%}$} & \textbf{Aval. até} \\
 			& & \textbf{padrão} & & & & \textbf{(\%)} & \textbf{o sucesso} \\
 			\midrule
 			\ac{DE} & 19,644 & 0,031 & 19,626 & 19,626 & 19,708 & 100 & 896 \\
@@ -114,14 +114,14 @@ A Tab.~\ref{tab:estatisticas-estudo1} apresenta as estatísticas das 30 execuç�
 	}
 \end{table}
 
-Os resultados permitem separar os algoritmos em três grupos. O primeiro, formado por \ac{DE}, \ac{GA} e \ac{GWO}, atingiu o limiar de 1\,\% em todas as execuções, com desvio-padrão inferior a 0,04\kW{}. Entre eles, \ac{DE} e \ac{GA} são os mais precisos e os mais rápidos, atingindo o limiar com mediana de 750 a 900 avaliações, enquanto o \ac{GWO} precisou de mais de 2000 avaliações e terminou, em mediana, 0,4\,\% acima do melhor valor. O segundo grupo reúne algoritmos com alta taxa de sucesso, mas com falhas isoladas ou pouca precisão: o \ac{CSA} (97\,\%) é consistente, porém lento; o \ac{TLBO} (97\,\%) e o \ac{PSO} (93\,\%) têm a mediana a menos de 0,4\,\% do ótimo, mas uma ou duas execuções terminaram muito longe dele e elevaram a média e o desvio-padrão; e o \ac{ABC} aproxima-se do ótimo em todas as execuções, mas sem precisão suficiente para atingir o limiar na maioria delas (33\,\%). O terceiro grupo é formado pelo \ac{WOA}, que, com 3\,\% de sucesso e média superior à da busca aleatória, teve o pior desempenho do estudo.
+Os resultados permitem separar os algoritmos em três grupos. O primeiro, formado por \ac{DE}, \ac{GA} e \ac{GWO}, atingiu o limiar de 1\,\% em todas as execuções, com desvio-padrão inferior a 0,04\kW{}. Entre eles, \ac{DE} e \ac{GA} são os mais precisos e os mais rápidos, atingindo o limiar com mediana de 750 a 900 avaliações, enquanto o \ac{GWO} precisou de mais de 2000 avaliações e terminou, em mediana, 0,4\,\% acima do melhor valor. O segundo grupo reúne algoritmos com alta taxa de sucesso, mas com falhas isoladas ou pouca precisão: o \ac{CSA} (97\,\%) é consistente, porém lento; o \ac{TLBO} (97\,\%) e o \ac{PSO} (93\,\%) têm a mediana a menos de 0,4\,\% do melhor valor conhecido, mas uma ou duas execuções terminaram muito longe dele e elevaram a média e o desvio-padrão; e o \ac{ABC} aproxima-se do melhor valor conhecido em todas as execuções, mas sem precisão suficiente para atingir o limiar na maioria delas (33\,\%). O terceiro grupo é formado pelo \ac{WOA}, que, com 3\,\% de sucesso e média superior à da busca aleatória, teve o pior desempenho do estudo.
 
 As falhas do \ac{PSO} e do \ac{TLBO} mostram dois modos de falha neste problema. O primeiro é a infactibilidade. Uma execução do \ac{PSO} terminou com as unidades nas barras 800 e 854, sem nenhuma unidade a jusante do XFM1, e, portanto, com a sobrecarga do transformador penalizada ($f \approx 799$). O segundo é um ótimo local com uma única unidade útil. A outra execução malsucedida do \ac{PSO} e a do \ac{TLBO} terminaram com cerca de 836\kW{} na barra 890 e a segunda unidade na subestação, onde ela não reduz perdas, com $f \approx 94$\kW{}. Esse valor coincide com o melhor resultado possível com as duas unidades na barra 890 e corresponde a uma bacia de atração ampla; a partir dela, mover a segunda unidade para o final do tronco exige atravessar soluções piores. Como apenas 28 dos 406 pares são factíveis, a região viável é estreita, e algoritmos com forte intensificação podem convergir antes de encontrá-la ou dela sair.
 
-As Figs.~\ref{fig:s8-convergencia} a~\ref{fig:s8-sucesso} complementam a análise. As curvas de convergência mostram que o \ac{PSO} é o mais rápido no início da busca, mas \ac{DE} e \ac{GA} o alcançam a partir de algumas centenas de avaliações e terminam com menor dispersão; o \ac{WOA} estagna entre 28 e 31\kW{} após cerca de 200 avaliações, e a busca aleatória ainda não atingiu 25\kW{} ao fim do orçamento. Os diagramas de caixa mostram a menor dispersão de \ac{DE}, \ac{GA} e \ac{GWO} e as execuções discrepantes de \ac{PSO}, \ac{TLBO} e \ac{WOA}. Somando todos os algoritmos, as soluções finais mais frequentes foram 844 + 890 (120 execuções), 842 + 890 (42) e 834 + 890 (24), ou seja, os três primeiros pares da Tab.~\ref{tab:melhores-pares}.
+As Figs.~\ref{fig:s8-convergencia} a~\ref{fig:s8-sucesso} complementam a análise. As curvas de convergência mostram que o \ac{PSO} é o mais rápido no início da busca, mas \ac{DE} e \ac{GA} o alcançam a partir de algumas centenas de avaliações e terminam com menor dispersão; o \ac{WOA} estagna entre 28 e 31\kW{} após cerca de 200 avaliações, e a busca aleatória ainda não atingiu 25\kW{} ao fim do orçamento. Os diagramas de caixa da Fig.~\ref{fig:s8-dispersao} mostram a menor dispersão de \ac{DE}, \ac{GA} e \ac{GWO} e as execuções discrepantes de \ac{PSO}, \ac{TLBO} e \ac{WOA}. Somando todos os algoritmos, as soluções finais mais frequentes foram 844 + 890 (120 execuções), 842 + 890 (42) e 834 + 890 (24), ou seja, os três primeiros pares da Tab.~\ref{tab:melhores-pares}.
 
 \begin{figure}[htb]
-	\caption{\label{fig:s8-convergencia}Convergência dos algoritmos no Estudo 1: mediana, sobre 30 execuções, do melhor valor encontrado após cada avaliação.}
+	\caption[Convergência dos algoritmos no Estudo 1.]{\label{fig:s8-convergencia}Convergência dos algoritmos no Estudo 1: mediana, sobre 30 execuções, do melhor valor encontrado após cada avaliação. A legenda segue a ordem crescente da mediana do valor final. A linha tracejada é a mediana da busca aleatória, e a pontilhada, o melhor valor conhecido.}
 	\begin{center}
 		\includegraphics[width=1\linewidth]{./Figuras/s8-convergencia.pdf}
 	\end{center}
@@ -129,7 +129,7 @@ As Figs.~\ref{fig:s8-convergencia} a~\ref{fig:s8-sucesso} complementam a anális
 \end{figure}
 
 \begin{figure}[htb]
-	\caption{\label{fig:s8-dispersao}Distribuição do valor final da função objetivo nas 30 execuções de cada algoritmo (Estudo 1), ordenada pela mediana.}
+	\caption[Diferença entre o valor final da função objetivo e o melhor valor conhecido nas 30 execuções de cada algoritmo (Estudo 1).]{\label{fig:s8-dispersao}Diferença percentual entre o valor final da função objetivo e o melhor valor conhecido nas 30 execuções de cada algoritmo e da busca aleatória (Estudo 1), em ordem crescente da mediana. O eixo vertical está em escala logarítmica (linear abaixo de 0,01\,\%), o valor 0 indica que a execução atingiu o melhor valor conhecido, e a linha tracejada marca o limiar de sucesso de 1\,\%.}
 	\begin{center}
 		\includegraphics[width=1\linewidth]{./Figuras/s8-dispersao.pdf}
 	\end{center}
@@ -149,7 +149,7 @@ As Figs.~\ref{fig:s8-convergencia} a~\ref{fig:s8-sucesso} complementam a anális
 
 A Tab.~\ref{tab:solucao-estudo1} compara a melhor solução encontrada (1020\kW{} na barra 844 e 453\kW{} na barra 890) com o caso base, e a Fig.~\ref{fig:s8-perfil-tensao} mostra o perfil de tensão correspondente. A alocação reduz as perdas de 273,5\kW{} para 19,6\kW{}, eleva a tensão mínima de 0,923\unid{pu} para 0,991\unid{pu} e reduz o carregamento máximo de 105\,\% para 46\,\%, eliminando todas as violações do caso base. A unidade da barra 890 supre localmente a carga do ramal de 4,16\kV{} e alivia o XFM1, enquanto a da barra 844 fica próxima ao centro de carga do final do tronco.
 
-O ótimo encontra-se na fronteira da restrição de sobretensão, com tensão máxima de 1,051\unid{pu}, o limite adotado. Aumentar a potência das unidades reduziria um pouco mais as perdas, mas violaria esse limite. Observa-se também que a potência total instalada, de 1473\kW{}, corresponde a 83\,\% da carga nominal, abaixo do limite de penetração; a restrição ativa é a de tensão.
+A melhor solução encontrada situa-se na fronteira da restrição de sobretensão, com tensão máxima de 1,051\unid{pu}, o limite adotado. Aumentar a potência das unidades reduziria um pouco mais as perdas, mas violaria esse limite. Observa-se também que a potência total instalada, de 1473\kW{}, corresponde a 83\,\% da carga nominal, abaixo do limite de penetração; a restrição ativa é a de tensão.
 
 \begin{table}[htb]
 	\IBGEtab{%
@@ -160,7 +160,7 @@ O ótimo encontra-se na fronteira da restrição de sobretensão, com tensão m�
 			\toprule
 			\textbf{Indicador} & \textbf{Caso base} & \textbf{Com 2 GDs} & \textbf{Variação} \\
 			\midrule
-			Perdas (kW) & 273,50 & 19,62 & $-253{,}88$ ($-92{,}8\,\%$) \\
+			Perdas (kW) & 273,51 & 19,62 & $-253{,}89$ ($-92{,}8\,\%$) \\
 			Tensão mínima (pu) & 0,9231 & 0,9908 & $+0{,}0677$ \\
 			Tensão máxima (pu) & 1,0500 & 1,0510 & $+0{,}0010$ \\
 			Carregamento máximo (\%) & 105,0 & 46,4 & $-58{,}6$ \\
@@ -173,7 +173,7 @@ O ótimo encontra-se na fronteira da restrição de sobretensão, com tensão m�
 \end{table}
 
 \begin{figure}[htb]
-	\caption{\label{fig:s8-perfil-tensao}Tensão em cada nó em função da distância à subestação: caso base e melhor solução do Estudo 1. As linhas tracejadas indicam os limites de 0,95 e 1,05\,pu.}
+	\caption{\label{fig:s8-perfil-tensao}Perfil de tensão nas barras trifásicas no caso base e na melhor solução do Estudo 1, em função da distância à subestação. A linha indica a menor tensão entre as fases de cada barra, e a faixa vai até a maior. Os degraus verticais correspondem aos reguladores e ao transformador XFM1, as linhas tracejadas indicam os limites de 0,95 e 1,05\,pu, os círculos vermelhos marcam as barras abaixo de 0,95\,pu no caso base e os triângulos, as barras com GD. Os ramais monofásicos foram omitidos.}
 	\begin{center}
 		\includegraphics[width=1\linewidth]{./Figuras/s8-perfil-tensao.pdf}
 	\end{center}
@@ -187,11 +187,11 @@ O ótimo encontra-se na fronteira da restrição de sobretensão, com tensão m�
 \subsection{Efeito do controle de reativo}
 \label{subsec:res-fp}
 
-Antes da otimização, o efeito isolado da potência reativa foi avaliado mantendo as barras e as potências ativas da solução ótima do Estudo~1 e variando apenas o fator de potência das duas unidades, conforme a Tab.~\ref{tab:varredura-fp}. A absorção de reativo pelas duas unidades aumenta as perdas e reduz a tensão mínima, enquanto o fornecimento reduz as perdas a 0,972 de fator de potência, mas leva a tensão máxima a 1,060\unid{pu}, violando o limite. Isso indica que um único fator de potência para as duas unidades não é vantajoso, e que eventuais ganhos dependem de estratégias diferentes para cada uma.
+Antes da otimização, o efeito isolado da potência reativa foi avaliado mantendo as barras e as potências ativas do valor de referência do Estudo~1 (Seção~\ref{subsec:res-ref1}) e variando apenas o fator de potência das duas unidades, conforme a Tab.~\ref{tab:varredura-fp}. A absorção de reativo pelas duas unidades aumenta as perdas e reduz a tensão mínima, enquanto o fornecimento reduz as perdas a 0,972 de fator de potência, mas leva a tensão máxima a 1,060\unid{pu}, violando o limite. Isso indica que um único fator de potência para as duas unidades não é vantajoso, e que eventuais ganhos dependem de estratégias diferentes para cada uma.
 
 \begin{table}[htb]
 	\IBGEtab{%
-		\caption{Efeito do fator de potência comum às duas GDs sobre a solução ótima do Estudo 1 (844: 1028\,kW; 890: 444\,kW).}%
+		\caption{Efeito do fator de potência comum às duas GDs sobre o valor de referência do Estudo 1 (844: 1028\,kW; 890: 444\,kW).}%
 		\label{tab:varredura-fp}
 	}{%
 		\begin{tabular}{lcccc}
@@ -210,7 +210,7 @@ Antes da otimização, o efeito isolado da potência reativa foi avaliado manten
 	}
 \end{table}
 
-A otimização conjunta confirma essa hipótese. O ótimo de referência com fator de potência variável, obtido em cerca de 5 a 10\unid{min}, mantém as barras 844 e 890 e quase a mesma potência ativa total, mas atribui papéis opostos às unidades: a da barra 890 fornece 227\unid{kvar} (fator de potência 0,900, no limite da norma), e a da barra 844 absorve 222\unid{kvar} (fator de potência 0,977). A Tab.~\ref{tab:comparacao-fp} compara essa solução com a do Estudo~1 e com o caso base. As perdas caem de 19,62\kW{} para 10,95\kW{}, uma redução adicional de 44\,\% em relação ao fator de potência unitário e de 96\,\% em relação ao caso base.
+A otimização conjunta confirma essa hipótese. O valor de referência com fator de potência variável, obtido em cerca de 5 a 10\unid{min}, mantém as barras 844 e 890 e quase a mesma potência ativa total, mas atribui papéis opostos às unidades: a da barra 890 fornece 227\unid{kvar} (fator de potência 0,900, no limite da norma), e a da barra 844 absorve 222\unid{kvar} (fator de potência 0,977). A Tab.~\ref{tab:comparacao-fp} compara essa solução com a do Estudo~1 e com o caso base. As perdas caem de 19,62\kW{} para 10,95\kW{}, uma redução adicional de 44\,\% em relação ao fator de potência unitário e de 96\,\% em relação ao caso base.
 
 \begin{table}[htb]
 	\IBGEtab{%
@@ -236,10 +236,10 @@ A otimização conjunta confirma essa hipótese. O ótimo de referência com fat
 	}
 \end{table}
 
-A redução decorre da redistribuição do fluxo de reativo entre as unidades. O reativo líquido injetado pelas duas é de apenas 6\unid{kvar}, e a potência reativa fornecida pela subestação quase não muda (de 118 para 113\unid{kvar}). A unidade da barra 890 supre localmente a potência reativa das cargas do ramal de 4,16\kV{} e reduz a corrente no XFM1, cujo carregamento cai de 46\,\% para menos de 4\,\%. A unidade da barra 844, por sua vez, absorve reativo para conter a elevação de tensão no final do tronco e, assim, mantém a injeção de potência ativa sem violar o limite de 1,051\unid{pu}, conforme a Eq.~\eqref{eq:distflow-v}. A Fig.~\ref{fig:s9-perfil-tensao} mostra que o perfil resultante é mais plano que o do fator de potência unitário, com tensão mínima de 0,999\unid{pu}.
+A redução decorre da redistribuição do fluxo de reativo entre as unidades. O reativo líquido injetado pelas duas é de apenas 6\unid{kvar}, e a potência reativa fornecida pela subestação quase não muda (de 118 para 113\unid{kvar}). A unidade da barra 890 supre localmente a potência reativa das cargas do ramal de 4,16\kV{} e reduz a corrente no XFM1, cujo carregamento cai de 46\,\% para menos de 4\,\%. A unidade da barra 844, por sua vez, absorve reativo para conter a elevação de tensão no final do tronco e, assim, mantém a injeção de potência ativa sem violar o limite de 1,051\unid{pu}, conforme a Eq.~\eqref{eq:distflow-v}. A Fig.~\ref{fig:s9-perfil-tensao} mostra o efeito sobre o perfil de tensão. As duas curvas coincidem em toda a rede, exceto no ramal de 4,16\kV{}, onde a menor tensão da barra 890 sobe de 0,991 para 1,030\unid{pu}. No restante do alimentador, a diferença em relação à solução com fator de potência unitário não passa de 0,001\unid{pu}. Com isso, a tensão mínima passa a ser de 0,999\unid{pu}, na barra 822, de um ramal monofásico.
 
 \begin{figure}[htb]
-	\caption{\label{fig:s9-perfil-tensao}Perfil de tensão no caso base e nas melhores soluções com fator de potência unitário e variável.}
+	\caption{\label{fig:s9-perfil-tensao}Perfil de tensão nas barras trifásicas com as melhores soluções do Estudo 1 (fator de potência unitário) e do Estudo 2 (fator de potência variável). A linha indica a menor tensão entre as fases de cada barra, e as linhas pontilhadas verticais marcam as barras com GD, as mesmas nos dois estudos.}
 	\begin{center}
 		\includegraphics[width=1\linewidth]{./Figuras/s9-perfil-tensao.pdf}
 	\end{center}
@@ -251,7 +251,7 @@ O controle de reativo também amplia a região factível, de 28 para 55 pares de
 \subsection{Dificuldade do problema e linha de base}
 \label{subsec:res-linha-base}
 
-O melhor valor conhecido com fator de potência variável é $f^{*} = 10{,}951$\kW{}, obtido em uma das execuções e 0,04\,\% abaixo do ótimo de referência (10,955\kW{}). A Tab.~\ref{tab:linha-base} e a Fig.~\ref{fig:s9-linha-base} mostram que a inclusão do reativo tornou o problema muito mais difícil. Com os mesmos parâmetros do Estudo~1, as taxas de sucesso a 1\,\% caíram de 100\,\% para 50\,\% (\ac{DE}), 60\,\% (\ac{GA}) e 7\,\% (\ac{GWO}), e o $\mathrm{ERT}_{1\%}$ do \ac{GWO} superou 44 mil avaliações, cerca de 15 execuções completas para um sucesso. A dificuldade decorre da geometria do ótimo, que se encontra sobre uma crista ao longo do limite de sobretensão. Aumentar a potência ativa de uma unidade só é possível se ela absorver mais reativo ao mesmo tempo, e os movimentos que alteram uma variável por vez esbarram na restrição. Foi essa mesma geometria que exigiu direções diagonais e aleatórias na busca de padrões do ótimo de referência.
+O melhor valor conhecido com fator de potência variável é $f^{*} = 10{,}951$\kW{}, obtido em uma das execuções e 0,04\,\% abaixo do valor de referência (10,955\kW{}). A Tab.~\ref{tab:linha-base} e a Fig.~\ref{fig:s9-linha-base} mostram que a inclusão do reativo tornou o problema mais complexo. Com os mesmos parâmetros do Estudo~1, as taxas de sucesso a 1\,\% caíram de 100\,\% para 50\,\% (\ac{DE}), 60\,\% (\ac{GA}) e 7\,\% (\ac{GWO}), e o $\mathrm{ERT}_{1\%}$ do \ac{GWO} superou 44 mil avaliações, cerca de 15 execuções completas para um sucesso. A dificuldade decorre da geometria da região da melhor solução, que se encontra sobre uma crista ao longo do limite de sobretensão. Aumentar a potência ativa de uma unidade só é possível se ela absorver mais reativo ao mesmo tempo, e os movimentos que alteram uma variável por vez esbarram na restrição. Foi essa mesma geometria que exigiu direções diagonais e aleatórias na busca de padrões do valor de referência.
 
 \begin{table}[htb]
 	\IBGEtab{%
@@ -274,7 +274,7 @@ O melhor valor conhecido com fator de potência variável é $f^{*} = 10{,}951$\
 \end{table}
 
 \begin{figure}[htb]
-	\caption{\label{fig:s9-linha-base}Convergência de DE, GA e GWO com parâmetros padrão no problema com fator de potência variável: mediana e faixa interquartil do desvio em relação a $f^{*}$.}
+	\caption{\label{fig:s9-linha-base}Convergência de DE, GA e GWO com parâmetros padrão no problema com fator de potência variável: mediana e faixa interquartil da diferença para o melhor valor conhecido, em escala logarítmica.}
 	\begin{center}
 		\includegraphics[width=1\linewidth]{./Figuras/s9-linha-base.pdf}
 	\end{center}
@@ -284,7 +284,7 @@ O melhor valor conhecido com fator de potência variável é $f^{*} = 10{,}951$\
 \subsection{Sensibilidade aos parâmetros}
 \label{subsec:res-ofat}
 
-A Fig.~\ref{fig:s9-ofat-ert} mostra o $\mathrm{ERT}_{1\%}$ de cada configuração na análise de um parâmetro por vez, e a Tab.~\ref{tab:sensibilidade} resume a importância de cada parâmetro. Os parâmetros mais influentes são os de mutação do \ac{GA}: na faixa testada, o $\mathrm{ERT}_{1\%}$ varia cerca de 23 vezes com $\sigma$ e com $m$. Mutação fraca demais ($\sigma = 0{,}02$ ou $m = 0{,}5$) impede o \ac{GA} de se aproximar do ótimo, com 3\,\% de sucesso, enquanto mutação forte demais ($m = 3$) destrói as boas soluções, com 10\,\%. No \ac{DE}, $CR$ e $F$ vêm em seguida, com razões de 11 e 6. Valores baixos de $CR$ (0,1 a 0,3) tiveram apenas 7\,\% a 17\,\% de sucesso, porque alteram poucas variáveis por vez, e as variáveis deste problema são acopladas, já que a potência e o reativo de uma mesma unidade precisam mudar juntos para acompanhar a crista. O resultado confirma a recomendação de \citeonline{Storn:1997} de empregar $CR$ elevado em funções não separáveis.
+A Fig.~\ref{fig:s9-ofat-ert} mostra o $\mathrm{ERT}_{1\%}$ de cada configuração na análise de um parâmetro por vez, e a Tab.~\ref{tab:sensibilidade} resume a importância de cada parâmetro. Os parâmetros mais influentes são os de mutação do \ac{GA}: na faixa testada, o $\mathrm{ERT}_{1\%}$ varia cerca de 23 vezes com $\sigma$ e com $m$. Mutação fraca demais ($\sigma = 0{,}02$ ou $m = 0{,}5$) impede o \ac{GA} de se aproximar do melhor valor conhecido, com 3\,\% de sucesso, enquanto mutação forte demais ($m = 3$) destrói as boas soluções, com 10\,\%. No \ac{DE}, $CR$ e $F$ vêm em seguida, com razões de 11 e 6. Valores baixos de $CR$ (0,1 a 0,3) tiveram apenas 7\,\% a 17\,\% de sucesso, porque alteram poucas variáveis por vez, e as variáveis deste problema são acopladas, já que a potência e o reativo de uma mesma unidade precisam mudar juntos para acompanhar a crista. O resultado confirma a recomendação de \citeonline{Storn:1997} de empregar $CR$ elevado em funções não separáveis.
 
 \begin{table}[htb]
 	\IBGEtab{%
@@ -312,14 +312,14 @@ A Fig.~\ref{fig:s9-ofat-ert} mostra o $\mathrm{ERT}_{1\%}$ de cada configuraçã
 \end{table}
 
 \begin{figure}[htb]
-	\caption{\label{fig:s9-ofat-ert}ERT a 1\,\% na análise de um parâmetro por vez: (a) $F$, (b) $CR$ e (c) população $N$ do DE; (d) população $N$, (e) desvio $\sigma$ da mutação e (f) número $m$ de genes mutados do GA; (g) população $N$ e (h) expoente $k$ do GWO. O círculo indica o valor padrão.}
+	\caption{\label{fig:s9-ofat-ert}ERT a 1\,\% na análise de um parâmetro por vez: (a) $F$, (b) $CR$ e (c) população $N$ do DE; (d) população $N$, (e) desvio $\sigma$ da mutação e (f) número $m$ de genes mutados do GA; (g) população $N$ e (h) expoente $k$ do GWO. Todos os painéis usam a mesma escala. O círculo indica o valor padrão, e o X na faixa cinza, um valor sem nenhuma execução bem-sucedida.}
 	\begin{center}
 		\includegraphics[width=1\linewidth]{./Figuras/s9-ofat-ert.pdf}
 	\end{center}
 	\legend{Fonte: elaborado pelo autor.}
 \end{figure}
 
-O tamanho da população apresenta um ótimo interior nos três algoritmos. Com $N = 10$, nenhum algoritmo foi confiável. O \ac{DE} e o \ac{GWO} não tiveram nenhum sucesso, e o \ac{GA} teve o percentil 90 do desvio acima de 700\,\%, por falta de diversidade para seis variáveis. Com $N = 50$, o desempenho também piora, porque, com o orçamento fixo, restam apenas 60 gerações, contra 100 com $N = 30$. No \ac{GWO}, o decaimento mais rápido do coeficiente $a$ ($k = 0{,}5$) dobrou a taxa de sucesso, de 7\,\% para 13\,\%, pois antecipa a fase de intensificação, que é justamente a dificuldade do algoritmo neste problema; ainda assim, o \ac{GWO} permaneceu muito atrás dos demais. Nos três algoritmos, os valores padrão da literatura estavam no melhor valor da faixa testada ou próximos dele.
+Nos três algoritmos, o melhor tamanho de população é um valor intermediário da faixa testada. Com $N = 10$, nenhum algoritmo foi confiável. O \ac{DE} e o \ac{GWO} não tiveram nenhum sucesso, e o \ac{GA} teve o percentil 90 do desvio acima de 700\,\%, por falta de diversidade para seis variáveis. Com $N = 50$, o desempenho também piora, porque, com o orçamento fixo, restam apenas 60 gerações, contra 100 com $N = 30$. No \ac{GWO}, o decaimento mais rápido do coeficiente $a$ ($k = 0{,}5$) dobrou a taxa de sucesso, de 7\,\% para 13\,\%, pois antecipa a fase de intensificação, que é justamente a dificuldade do algoritmo neste problema; ainda assim, o \ac{GWO} permaneceu muito atrás dos demais. Nos três algoritmos, os valores padrão da literatura estavam no melhor valor da faixa testada ou próximos dele.
 
 \subsection{Interação entre parâmetros}
 \label{subsec:res-grades}
@@ -327,7 +327,7 @@ O tamanho da população apresenta um ótimo interior nos três algoritmos. Com 
 A Fig.~\ref{fig:s9-grades} apresenta as grades completas $F \times CR$ do \ac{DE} e $\sigma \times m$ do \ac{GA}. No \ac{DE}, os dois parâmetros interagem fortemente. $CR = 1{,}0$ é uma das piores escolhas com $F = 0{,}5$, com 10\,\% de sucesso, mas a melhor com $F = 0{,}7$, com 80\,\% de sucesso, menor $\mathrm{ERT}_{1\%}$ da grade (3210 avaliações) e desvio mediano de 0,31\,\%. A análise de um parâmetro por vez não revelaria essa combinação, pois, partindo do padrão, aumentar $CR$ para 1,0 piora o desempenho. Com $CR = 1$, a mutação é aplicada a todas as variáveis, e o \ac{DE} passa a gerar os novos pontos apenas por diferenças entre vetores da população, operação invariante a rotações do espaço de busca e, portanto, favorável a cristas oblíquas; um fator $F$ maior compensa a perda de diversidade causada pela ausência de cruzamento. No \ac{GA}, a grade confirmou a combinação padrão ($\sigma = 0{,}1$; $m = 1$) como a melhor.
 
 \begin{figure}[htb]
-	\caption{\label{fig:s9-grades}Grades de parâmetros: (a) DE, $F \times CR$; (b) GA, $\sigma \times m$. A cor indica o ERT a 1\,\% (mais escuro, mais rápido), o número em cada célula é a taxa de sucesso a 1\,\% e o contorno marca a melhor combinação.}
+	\caption{\label{fig:s9-grades}Grades de parâmetros: (a) DE, $F \times CR$; (b) GA, $\sigma \times m$. A cor indica o ERT a 1\,\% (mais escuro, mais rápido; cinza, nenhum sucesso), o número em cada célula é a taxa de sucesso a 1\,\% e o contorno marca a melhor combinação.}
 	\begin{center}
 		\includegraphics[width=1\linewidth]{./Figuras/s9-grades.pdf}
 	\end{center}
@@ -365,7 +365,7 @@ As configurações ajustadas resultantes foram: \ac{DE} com $F = 0{,}7$ e $CR = 
 \end{table}
 
 \begin{figure}[htb]
-	\caption{\label{fig:s9-padrao-ajustado}Fração acumulada das execuções que atingiram (a) 1\,\% e (b) 0,1\,\% do melhor valor conhecido, nas sementes de teste, para as configurações padrão e ajustada.}
+	\caption{\label{fig:s9-padrao-ajustado}Fração acumulada das execuções que atingiram (a) 1\,\% e (b) 0,1\,\% do melhor valor conhecido, nas sementes de teste, para as configurações padrão (tracejadas) e ajustada (contínuas). No GA, as duas configurações coincidem.}
 	\begin{center}
 		\includegraphics[width=1\linewidth]{./Figuras/s9-padrao-ajustado.pdf}
 	\end{center}
@@ -379,7 +379,7 @@ No \ac{GWO}, ao contrário, o ajuste $k = 0{,}5$ melhorou significativamente o $
 \subsection{Validação no problema com fator de potência unitário}
 \label{subsec:res-validacao-fp1}
 
-A Tab.~\ref{tab:validacao-fp1} mostra as mesmas configurações aplicadas ao problema do Estudo~1, com as sementes de teste. Nesse problema, mais fácil, o \ac{DE} ajustado é significativamente melhor que o padrão e atinge 0,1\,\% do ótimo em 90\,\% das execuções, contra 60\,\% ($p = 0{,}002$). O \ac{GWO} ajustado, por sua vez, não difere do padrão ($p = 0{,}65$) e teve uma execução distante do ótimo, responsável pelo percentil 90 elevado do desvio. Assim, a melhor combinação de $F$ e $CR$ depende do problema. A configuração que acelera a convergência no problema de quatro variáveis prejudica a precisão no de seis, com a crista de sobretensão. Esse resultado é coerente com o teorema \textit{No Free Lunch} \cite{Wolpert:1997} e indica que um ajuste fino obtido em uma instância não deve ser transferido a outra sem nova validação.
+A Tab.~\ref{tab:validacao-fp1} mostra as mesmas configurações aplicadas ao problema do Estudo~1, com as sementes de teste. Nesse problema, mais fácil, o \ac{DE} ajustado é significativamente melhor que o padrão e atinge 0,1\,\% do melhor valor conhecido em 90\,\% das execuções, contra 60\,\% ($p = 0{,}002$). O \ac{GWO} ajustado, por sua vez, não difere do padrão ($p = 0{,}65$) e teve uma execução distante do melhor valor conhecido, responsável pelo percentil 90 elevado do desvio. Assim, a melhor combinação de $F$ e $CR$ depende do problema. A configuração que acelera a convergência no problema de quatro variáveis prejudica a precisão no de seis, com a crista de sobretensão. Esse resultado é coerente com o teorema \textit{No Free Lunch} \cite{Wolpert:1997} e indica que um ajuste fino obtido em uma instância não deve ser transferido a outra sem nova validação.
 
 \begin{table}[htb]
 	\IBGEtab{%
@@ -425,11 +425,11 @@ A Tab.~\ref{tab:resultados-dia} resume o desempenho das soluções nos dois cen�
 		\label{tab:resultados-dia}
 	}{%
 		\footnotesize
-		\setlength{\tabcolsep}{4pt}
+		\setlength{\tabcolsep}{3pt}
 		\begin{tabular}{llcccccc}
 			\toprule
 			\textbf{Solução} & \textbf{Cenário} & \textbf{Perdas} & \textbf{Redução} & \textbf{Energia FV} & \textbf{$V\sub{max}$} & \textbf{Horas} & \textbf{Carreg. máx.} \\
-			& & \textbf{(kWh/dia)} & \textbf{(\%)} & \textbf{(kWh/dia)} & \textbf{(pu)} & \textbf{$V > V\sub{max}$} & \textbf{com sol (\%)} \\
+			& & \textbf{(kWh/dia)} & \textbf{(\%)} & \textbf{(kWh/dia)} & \textbf{(pu)} & \textbf{$V > 1{,}051$\unid{pu}} & \textbf{com sol (\%)} \\
 			\midrule
 			Sem GD & típico & 3743,3 & -- & -- & 1,050 & 0 & 86,6 \\
 			& crítico & 3015,5 & -- & -- & 1,050 & 0 & 74,9 \\
@@ -440,17 +440,17 @@ A Tab.~\ref{tab:resultados-dia} resume o desempenho das soluções nos dois cen�
 			Estudo 2 & típico & 2564,0 & 31,5 & 6891 & 1,050 & 0 & 58,4 \\
 			(fp variável) & crítico & 1985,4 & 34,2 & 8599 & 1,063 & 6 & 41,2 \\
 			\midrule
-			Ótima diária & típico & 2646,3 & 29,3 & 6508 & 1,050 & 0 & 63,2 \\
+			Melhor diária & típico & 2646,3 & 29,3 & 6508 & 1,050 & 0 & 63,2 \\
 			& crítico & 2034,1 & 32,5 & 8121 & 1,051 & 0 & 49,0 \\
 			\bottomrule
 		\end{tabular}%
 	}{%
-		\fonte{Elaborado pelo autor. Nenhuma solução provocou fluxo reverso na subestação.}%
+		\fonte{Elaborado pelo autor. Carreg. máx. com sol: maior carregamento nas horas com geração de pelo menos 0,1\unid{kW/kWp}. Nenhuma solução provocou fluxo reverso na subestação.}%
 	}
 \end{table}
 
 \begin{figure}[htb]
-	\caption{\label{fig:s10-snapshot-diaria}Comparação entre o caso sem GD, as soluções dos Estudos 1 e 2 e a solução ótima diária: (a) perdas no dia típico; (b) tensão máxima, (c) potência na subestação e (d) geração fotovoltaica no dia crítico.}
+	\caption{\label{fig:s10-snapshot-diaria}Comparação entre o caso sem GD, as soluções dos Estudos 1 e 2 e a melhor solução diária: (a) perdas no dia típico; (b) tensão máxima, (c) fluxo de potência na subestação e (d) geração fotovoltaica no dia crítico.}
 	\begin{center}
 		\includegraphics[width=1\linewidth]{./Figuras/s10-snapshot-diaria.pdf}
 	\end{center}
@@ -458,14 +458,14 @@ A Tab.~\ref{tab:resultados-dia} resume o desempenho das soluções nos dois cen�
 \end{figure}
 
 \begin{figure}[htb]
-	\caption{\label{fig:s10-perfil-pior-instante}Perfil de tensão no instante de maior tensão do dia crítico (11\,h de domingo) para as quatro soluções.}
+	\caption[Perfil de tensão no instante de maior tensão do dia crítico para as quatro soluções.]{\label{fig:s10-perfil-pior-instante}Perfil de tensão nas barras trifásicas no instante de maior tensão do dia crítico (11\,h de domingo), sem GD e com as soluções dos três estudos. A linha indica a maior tensão entre as fases de cada barra, e os degraus verticais correspondem aos reguladores e ao transformador XFM1.}
 	\begin{center}
 		\includegraphics[width=1\linewidth]{./Figuras/s10-perfil-pior-instante.pdf}
 	\end{center}
 	\legend{Fonte: elaborado pelo autor.}
 \end{figure}
 
-\subsection{Solução ótima para o dia}
+\subsection{Melhor solução para o dia}
 \label{subsec:res-otima-dia}
 
 A otimização diária resultou em uma unidade de 855\unid{kWp} na barra 846, com fator de potência 0,900 absorvendo, e outra de 540\unid{kWp} na barra 890, com fator de potência 0,992 absorvendo, totalizando 1395\unid{kWp}, contra cerca de 1475\kW{} nas soluções do instante de pico. A Tab.~\ref{tab:solucoes-dia} compara as três soluções. A estrutura geral se mantém: uma unidade no trecho final do tronco e outra na barra 890, que continua necessária para aliviar o XFM1. Há, contudo, duas diferenças: a potência instalada é menor, em especial na unidade do tronco, e a estratégia de reativo se inverte. No instante de pico, a unidade da barra 890 fornecia reativo para aliviar o transformador; ao longo do dia, ambas absorvem, e a do tronco opera no limite de absorção da norma, porque o problema principal é conter a tensão no pico solar com carga leve.
@@ -477,7 +477,7 @@ A otimização diária resultou em uma unidade de 855\unid{kWp} na barra 846, co
 	}{%
 		\begin{tabular}{lccc}
 			\toprule
-			& \textbf{Estudo 1} & \textbf{Estudo 2} & \textbf{Ótima diária} \\
+			& \textbf{Estudo 1} & \textbf{Estudo 2} & \textbf{Melhor diária} \\
 			\midrule
 			GD1 & 844: 1020\kW{}, fp 1 & 844: 1007\kW{}, fp 0,977 abs. & 846: 855\unid{kWp}, fp 0,900 abs. \\
 			GD2 & 890: 453\kW{}, fp 1 & 890: 470\kW{}, fp 0,900 forn. & 890: 540\unid{kWp}, fp 0,992 abs. \\
@@ -496,7 +496,7 @@ A redução das perdas em relação ao caso sem \ac{GD}, de 29\,\% no dia típic
 \subsection{Desempenho do algoritmo no problema diário}
 \label{subsec:res-de-dia}
 
-A Fig.~\ref{fig:s10-convergencia} mostra a convergência do \ac{DE} nas 30 execuções do problema diário. Em 29 delas, o algoritmo terminou a menos de 1\,\% do melhor valor, e a mediana do valor final coincide com o melhor valor encontrado (2646,8). A única falha terminou com uma das unidades na subestação e a outra na barra 806, quase sem efeito sobre as perdas ($f = 3741{,}8$), o mesmo modo de falha, com uma unidade inútil, observado no Estudo~1. As soluções finais mais frequentes foram 846 + 890 e 848 + 890 (13 execuções cada) e 842 + 890 (três execuções); o ótimo é, portanto, quase plano entre as barras vizinhas do final do tronco. O tempo médio por execução foi de 167\unid{s}.
+A Fig.~\ref{fig:s10-convergencia} mostra a convergência do \ac{DE} nas 30 execuções do problema diário. Em 29 delas, o algoritmo terminou a menos de 1\,\% do melhor valor, e a mediana do valor final coincide com o melhor valor encontrado, $f = 2646{,}8$\unid{kWh}. Esse valor supera em 0,5\unid{kWh} as perdas da Tab.~\ref{tab:resultados-dia} por dois motivos. Primeiro, a função objetivo soma as perdas das horas sem sol obtidas no caso base (Seção~\ref{subsec:dev-simulacao-dia}), 0,8\unid{kWh} menores que as da simulação das 24 horas em sequência usada na tabela, na qual os \textit{taps} seguem encadeados após as 18\unid{h}. Segundo, $f$ inclui uma penalidade de 1,2: às 18\unid{h} do dia típico, o carregamento do XFM1, que já excede a potência nominal no caso base, passa de 105,2\,\% para 105,3\,\%. Esse agravamento, de 0,1 ponto percentual, foi aceito pelo algoritmo porque a penalidade é contínua e menor que o ganho correspondente em perdas. A única falha terminou com uma das unidades na subestação e a outra na barra 806, quase sem efeito sobre as perdas ($f = 3741{,}8$), o mesmo modo de falha, com uma unidade inútil, observado no Estudo~1. As soluções finais mais frequentes foram 846 + 890 e 848 + 890 (13 execuções cada) e 842 + 890 (três execuções); a função objetivo é, portanto, quase plana entre as barras vizinhas do final do tronco. O tempo médio por execução foi de 167\unid{s}.
 
 \begin{figure}[htb]
 	\caption{\label{fig:s10-convergencia}Convergência do DE no problema diário: mediana e faixa interquartil do desvio em relação ao melhor valor encontrado, em 30 execuções.}
@@ -537,4 +537,4 @@ A Tab.~\ref{tab:custo} resume o custo computacional dos estudos. O tempo de cada
 	}
 \end{table}
 
-Algumas limitações devem ser consideradas na interpretação desses resultados. Com 30 execuções por configuração, os intervalos de confiança das taxas de sucesso têm semiamplitude de cerca de 15 pontos percentuais, e diferenças menores que isso não são conclusivas. Os ótimos de referência são fortes, mas não constituem prova de otimalidade, e não há referência independente para o problema diário. O inversor foi suposto capaz de fornecer o reativo máximo sem reduzir a potência ativa, hipótese que favorece o fator de potência variável. No Estudo~3, os dois dias representativos não substituem uma simulação anual, a curva de carga define apenas o formato horário (o nível continua sendo o do IEEE 34 barras), e os reguladores foram representados pelo controle estático do \ac{OpenDSS}, sem atrasos nem limite de comutações. Por fim, os modos de controle \textit{volt-var} e a limitação da injeção (\textit{curtailment}), que poderiam permitir maior potência instalada, não foram avaliados.
+Algumas limitações devem ser consideradas na interpretação desses resultados. Com 30 execuções por configuração, os intervalos de confiança das taxas de sucesso têm semiamplitude de cerca de 15 pontos percentuais, e diferenças menores que isso não são conclusivas. Os valores de referência são fortes, mas não constituem prova de otimalidade, e não há referência independente para o problema diário. O inversor foi suposto capaz de fornecer o reativo máximo sem reduzir a potência ativa, hipótese que favorece o fator de potência variável. No Estudo~3, os dois dias representativos não substituem uma simulação anual, a curva de carga define apenas o formato horário (o nível continua sendo o do IEEE 34 barras), e os reguladores foram representados pelo controle estático do \ac{OpenDSS}, sem atrasos nem limite de comutações. Por fim, os modos de controle \textit{volt-var} e a limitação da injeção (\textit{curtailment}), que poderiam permitir maior potência instalada, não foram avaliados.

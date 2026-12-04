@@ -1,7 +1,4 @@
-\chapter{Desenvolvimento}
-\label{cap:desenvolvimento}
-
-Este capítulo descreve a implementação e a execução dos três estudos apresentados na Seção~\ref{subsec:met-estudos}. Inicialmente, são relatadas a verificação do modelo e a construção de um avaliador determinístico da função objetivo, comum a todos os estudos. Em seguida, para cada estudo, são apresentadas a formulação do problema, as decisões de modelagem e o protocolo experimental. Os resultados correspondentes são apresentados e discutidos no Capítulo~\ref{cap:resultados}.
+As seções seguintes descrevem a implementação e a execução dos três estudos apresentados na Seção~\ref{subsec:met-estudos}. Inicialmente, são relatadas a verificação do modelo e a construção de um avaliador determinístico da função objetivo, comum a todos os estudos. Em seguida, para cada estudo, são apresentadas a formulação do problema, as decisões de modelagem e o protocolo experimental. Ao final, descreve-se a validação das soluções, e os resultados correspondentes são apresentados e discutidos no Capítulo~\ref{cap:resultados}.
 
 % =====================================================================
 \section{Verificação do Modelo e das Interfaces}
@@ -50,13 +47,13 @@ O código foi estruturado em camadas, conforme a Fig.~\ref{fig:arquitetura}. Na 
 			\node[bloco, below=of av] (dec) {\texttt{decodificar}\\$\vetor{x} \mapsto (b_k,\, P_k,\, \tan\varphi_k)$, $k = 1, 2$};
 			\node[bloco, below=of dec] (cache) {Cache de soluções\\(chave ordenada)};
 			\node[bloco, below=of cache] (aval) {\texttt{avaliar\_gd} (\textit{snapshot}) ou \texttt{avaliar\_dia} (24 h)\\edição das GDs, restauração dos \textit{taps}, cálculo de $f$};
-			\node[bloco, right=20mm of aval, text width=30mm, fill=gray!20] (dss) {\textit{py-dss-interface}\\$\updownarrow$\\OpenDSS (DLL)};
+			\node[bloco, right=26mm of aval, text width=30mm, fill=gray!20] (dss) {\textit{py-dss-interface}\\$\updownarrow$\\OpenDSS (DLL)};
 			\draw[seta] (alg) -- node[rot]{$\vetor{X}$ (população)} (av);
 			\draw[seta] (av) -- (dec);
 			\draw[seta] (dec) -- (cache);
 			\draw[seta] (cache) -- node[rot]{solução inédita} (aval);
 			\draw[seta] ([yshift=2mm]aval.east) -- node[above, font=\scriptsize]{comandos} ([yshift=2mm]dss.west);
-			\draw[seta] ([yshift=-2mm]dss.west) -- node[below, font=\scriptsize]{$V$, perdas, $I$, $S$} ([yshift=-2mm]aval.east);
+			\draw[seta] ([yshift=-2mm]dss.west) -- node[below, font=\scriptsize, align=center]{$V$, perdas,\\$I$, $S$} ([yshift=-2mm]aval.east);
 			\draw[seta] (av.west) -- ++(-6mm,0) |- node[pos=0.25, left, font=\scriptsize]{$f(\vetor{X})$} (alg.west);
 		\end{tikzpicture}
 	\end{center}
@@ -186,12 +183,12 @@ Foram implementadas oito metaheurísticas populacionais, cujos fundamentos são 
 	}
 \end{table}
 
-\subsection{Ótimo de referência}
+\subsection{Valor de referência}
 \label{subsec:met-referencia}
 
-Para medir a qualidade absoluta das soluções obtidas pelas metaheurísticas, foi construído um ótimo de referência por enumeração. Com $N\sub{GD} = 2$ e $|\mathcal{B}| = 28$, existem $\binom{28}{2} + 28 = 406$ pares de barras, admitindo-se as duas unidades na mesma barra. Para cada par, as duas potências foram otimizadas em duas fases: (i) varredura em grade grossa, com nove níveis de potência por unidade (passo de aproximadamente 220\kW{}), respeitado o limite de penetração; e (ii) busca de padrões \cite{Hooke:1961} a partir do melhor ponto da grade, com movimentos de $\pm\Delta$ em cada potência e de transferência de $\Delta$ entre as unidades, e passo $\Delta$ reduzido à metade sempre que nenhum movimento melhora a solução, de 128\kW{} até 1\kW{}. O melhor resultado entre todos os pares constitui o ótimo de referência. Além de servir de referência, a enumeração fornece o melhor resultado possível para cada par de barras e, com isso, um mapa das regiões viáveis do espaço de busca.
+Para medir a qualidade absoluta das soluções obtidas pelas metaheurísticas, foi construído um valor de referência por enumeração. Com $N\sub{GD} = 2$ e $|\mathcal{B}| = 28$, existem $\binom{28}{2} + 28 = 406$ pares de barras, admitindo-se as duas unidades na mesma barra. Para cada par, as duas potências foram otimizadas em duas fases: (i) varredura em grade grossa, com nove níveis de potência por unidade (passo de aproximadamente 220\kW{}), respeitado o limite de penetração; e (ii) busca de padrões \cite{Hooke:1961} a partir do melhor ponto da grade, com movimentos de $\pm\Delta$ em cada potência e de transferência de $\Delta$ entre as unidades, e passo $\Delta$ reduzido à metade sempre que nenhum movimento melhora a solução, de 128\kW{} até 1\kW{}. O melhor resultado entre todos os pares constitui o valor de referência. Além de servir de referência, a enumeração fornece o melhor resultado possível para cada par de barras e, com isso, um mapa das regiões viáveis do espaço de busca.
 
-Como a busca nas potências é local, o ótimo de referência é uma referência forte, mas não uma prova de otimalidade global. Por esse motivo, adotou-se como $f^{*}$ o menor valor conhecido entre a busca exaustiva e todas as execuções das metaheurísticas.
+Como a busca nas potências é local, o valor de referência é um termo de comparação exigente, mas não uma prova de otimalidade global. Por esse motivo, adotou-se como $f^{*}$ o menor valor conhecido entre a busca exaustiva e todas as execuções das metaheurísticas.
 
 \subsection{Protocolo experimental}
 \label{subsec:met-protocolo}
@@ -238,16 +235,16 @@ com $Q_{\mathrm{GD},k} = P_{\mathrm{GD},k}\tan\varphi_k$. As principais decisõe
 	}
 \end{table}
 
-\subsection{Ótimo de referência com fator de potência variável}
+\subsection{Valor de referência com fator de potência variável}
 \label{subsec:dev-ref-fp}
 
 Como no Estudo~1, foram enumerados os 406 pares de barras. Para cada par, as quatro variáveis contínuas ($P_1$, $P_2$, $\tan\varphi_1$, $\tan\varphi_2$) foram otimizadas em três etapas:
 \begin{enumerate}
-	\item varredura em grade grossa, com cinco níveis de potência e três níveis de $Q/P$ (absorção máxima, nulo e fornecimento máximo) por unidade, acrescida do ótimo do Estudo~1 para o mesmo par como ponto de partida adicional;
-	\item busca de padrões a partir do melhor ponto da grade, com passo de potência reduzido de 128\kW{} até 1\kW{} e passo de $Q/P$ proporcional, de 0,121 até 0,001. Além dos movimentos em um eixo por vez, foram incluídas direções diagonais que alteram simultaneamente $P$ e $Q/P$ da mesma unidade. Sem elas, a busca estaciona no limite de sobretensão, onde só é possível aumentar a potência ativa se a unidade absorver mais potência reativa ao mesmo tempo, isto é, o ótimo se encontra sobre uma crista da função objetivo que não está alinhada com os eixos;
+	\item varredura em grade grossa, com cinco níveis de potência e três níveis de $Q/P$ (absorção máxima, nulo e fornecimento máximo) por unidade, acrescida da melhor solução do Estudo~1 para o mesmo par como ponto de partida adicional;
+	\item busca de padrões a partir do melhor ponto da grade, com passo de potência reduzido de 128\kW{} até 1\kW{} e passo de $Q/P$ proporcional, de 0,121 até 0,001. Além dos movimentos em um eixo por vez, foram incluídas direções diagonais que alteram simultaneamente $P$ e $Q/P$ da mesma unidade. Sem elas, a busca estaciona no limite de sobretensão, onde só é possível aumentar a potência ativa se a unidade absorver mais potência reativa ao mesmo tempo, isto é, a melhor solução se encontra sobre uma crista da função objetivo que não está alinhada com os eixos;
 	\item polimento dos cinco melhores pares por uma busca de padrões com direções sorteadas a cada iteração, inspirada no método MADS \cite{Audet:2006}, repetida com três sementes, capaz de acompanhar cristas em direções arbitrárias.
 \end{enumerate}
-Como no Estudo~1, o ótimo de referência não constitui prova de otimalidade, e $f^{*}$ é o menor valor conhecido entre a referência e todas as execuções.
+Como no Estudo~1, o valor de referência não constitui prova de otimalidade, e $f^{*}$ é o menor valor conhecido entre a referência e todas as execuções.
 
 \subsection{Parametrização dos algoritmos}
 \label{subsec:dev-parametrizacao}
@@ -297,7 +294,7 @@ O estudo dos parâmetros foi conduzido em quatro etapas, todas com 30 execuçõe
 	}
 \end{table}
 
-\textbf{Interação entre os parâmetros mais sensíveis.} A análise de um parâmetro por vez não capta interações: o melhor valor de $F$ no \ac{DE}, por exemplo, pode depender de $CR$. Por isso, para os dois pares de parâmetros mais sensíveis, $F \times CR$ do \ac{DE} (4 $\times$ 6 combinações) e $\sigma \times m$ do \ac{GA} (4 $\times$ 4 combinações), foram testadas todas as combinações. No \ac{GWO}, cujos parâmetros apresentaram efeito menor, a análise de um parâmetro por vez foi considerada suficiente.
+\textbf{Interação entre os parâmetros mais sensíveis.} A análise de um parâmetro por vez não capta interações: o melhor valor de $F$ no \ac{DE}, por exemplo, pode depender de $CR$. Por isso, para os dois pares de parâmetros mais sensíveis, $F \times CR$ do \ac{DE} (4 $\times$ 6 combinações) e $\sigma \times m$ do \ac{GA} (4 $\times$ 4 combinações), foram testadas todas as combinações. A população $N$ ficou fora das grades nos três algoritmos, pois a causa do seu efeito é conhecida: populações pequenas perdem diversidade, e populações grandes deixam poucas gerações dentro do orçamento fixo. No \ac{GWO}, resta então apenas o expoente $k$, cuja razão entre o pior e o melhor $\mathrm{ERT}_{1\%}$ foi a menor entre os parâmetros dos três algoritmos, excluída a população (4,1, contra 5,5 a 23,6 nos parâmetros do \ac{DE} e do \ac{GA}). Além disso, como o \ac{GWO} não passou de 13\,\% de sucesso em nenhuma configuração, isto é, de quatro execuções bem-sucedidas em 30, a maioria das células de uma grade não teria nenhum sucesso ou teria o $\mathrm{ERT}_{1\%}$ estimado a partir de um ou dois sucessos, com incerteza grande demais para comparar as combinações. Por isso, a análise de um parâmetro por vez foi considerada suficiente para o \ac{GWO}.
 
 \textbf{Validação em sementes novas.} A configuração ajustada de cada algoritmo reúne o melhor valor de cada parâmetro na análise de sensibilidade ou, quando houve grade, a melhor combinação da grade. Como essa configuração foi escolhida com as sementes 0 a 29, sua avaliação nessas mesmas sementes favoreceria a configuração que, por acaso, teve sorte nelas. Por isso, as configurações padrão e ajustada foram executadas novamente com as sementes 10000 a 10029, não usadas no ajuste. Sobre esses resultados, foram aplicados o teste de Wilcoxon pareado ao $f$ final e às avaliações gastas até o limiar de 1\,\% (contando o orçamento inteiro nas execuções malsucedidas) e o intervalo de Wilson às taxas de sucesso. A regra de decisão adotada foi conservadora: a configuração ajustada só substitui a padrão se for significativamente melhor ($p < 0{,}05$) no $f$ final nas sementes de teste. Os três algoritmos, cada um em sua configuração final, foram então comparados pelo teste de Friedman, com pós-teste de Wilcoxon e correção de Holm.
 
@@ -309,7 +306,7 @@ Ao todo, o Estudo~2 compreende 63 configurações distintas e 1890 execuções, 
 \section{Estudo 3: Avaliação ao Longo de um Dia}
 \label{sec:dev-estudo3}
 
-Os Estudos~1 e~2 otimizam a alocação para um único instante, com a carga nominal do alimentador. O Estudo~3 investiga se essas soluções permanecem adequadas ao longo de um dia real e determina a alocação ótima quando o dia inteiro é considerado. Para isso, as unidades de \ac{GD} passam a representar usinas fotovoltaicas, conforme a Eq.~\eqref{eq:fv-horaria}, e a carga passa a seguir a curva do alimentador IGP09V2 (Seção~\ref{subsec:met-curvas}).
+Os Estudos~1 e~2 otimizam a alocação para um único instante, com a carga nominal do alimentador. O Estudo~3 investiga se essas soluções permanecem adequadas ao longo de um dia real e determina a melhor alocação quando o dia inteiro é considerado. Para isso, as unidades de \ac{GD} passam a representar usinas fotovoltaicas, conforme a Eq.~\eqref{eq:fv-horaria}, e a carga passa a seguir a curva do alimentador IGP09V2 (Seção~\ref{subsec:met-curvas}).
 
 \subsection{Cenários diários}
 \label{subsec:dev-cenarios}
@@ -357,7 +354,7 @@ O caso base sem \ac{GD} foi simulado nos dois cenários, fornecendo as perdas da
 \subsection{Avaliação das soluções do instante de pico}
 \label{subsec:dev-snapshot-dia}
 
-As soluções ótimas dos Estudos~1 e~2 foram simuladas nos dois cenários, com a potência ótima do \textit{snapshot} interpretada como potência instalada (kWp) e o mesmo fator de potência. Para cada solução, foram calculadas as perdas diárias, a energia fotovoltaica gerada, a tensão máxima, o número de horas com tensão acima do limite, o número de horas com fluxo reverso na subestação e o carregamento máximo nas horas com sol.
+As melhores soluções encontradas nos Estudos~1 e~2 foram simuladas nos dois cenários, com a potência obtida no \textit{snapshot} interpretada como potência instalada (kWp) e o mesmo fator de potência. Para cada solução, foram calculadas as perdas diárias, a energia fotovoltaica gerada, a tensão máxima, o número de horas com tensão acima do limite, o número de horas com fluxo reverso na subestação e o carregamento máximo nas horas com sol.
 
 \subsection{Formulação para o dia inteiro}
 \label{subsec:dev-formulacao-dia}
@@ -366,14 +363,14 @@ As variáveis de decisão e a codificação são as do Estudo~2 (barra, potênci
 \begin{equation}
 	\label{eq:fo-diaria}
 	\begin{split}
-		f\sub{dia}(\vetor{x}) = {} & E\sub{perdas}^{\mathrm{típ}}
+		f\sub{dia}(\vetor{x}) = {} & E\sub{perdas}^{\text{típ}}
 		+ \lambda_V' \sum_{s} \sum_{h=6}^{18} \left[\Delta\nu_{h,s}^{+} + \Delta\nu_{h,s}^{-}\right]
 		+ \lambda_C \sum_{s} \sum_{h=6}^{18} \max\!\left(0,\; c_{h,s} - \max\!\left(1,\, c_{h,s}^{\mathrm{base}}\right)\right) \\
 		& + \lambda_P \max\!\left(0,\; \sum_{k} P_{\mathrm{inst},k} - P\sub{carga}\right)
 		+ \lambda\sub{NC}\, \delta\sub{NC},
 	\end{split}
 \end{equation}
-em que $s \in \{\text{típico}, \text{crítico}\}$, $E\sub{perdas}^{\mathrm{típ}}$ é a energia perdida em 24\unid{h} no cenário típico (kWh) e
+em que $s \in \{\text{típico}, \text{crítico}\}$, $E\sub{perdas}^{\text{típ}}$ é a energia perdida em 24\unid{h} no cenário típico (kWh) e
 \begin{equation}
 	\label{eq:delta-violacao}
 	\Delta\nu_{h,s}^{+} = \max\!\left(0,\; \sum_{n} \max(0, V_{n,h,s} - V\sub{max}) - \sum_{n} \max(0, V_{n,h,s}^{\mathrm{base}} - V\sub{max})\right)
@@ -385,4 +382,10 @@ Duas decisões distinguem essa formulação da dos Estudos~1 e~2. A primeira é 
 \subsection{Protocolo experimental}
 \label{subsec:dev-protocolo-dia}
 
-Foi empregado o algoritmo selecionado no Estudo~2 (\ac{DE} com $N = 30$, $F = 0{,}5$ e $CR = 0{,}9$), com 30 execuções de 3000 avaliações e sementes 20000 a 20029. Como cada avaliação envolve 26 fluxos de potência, cada execução corresponde a até 78 mil fluxos de potência, e o \textit{cache} de soluções foi mantido. Não foi construído um ótimo de referência independente para esse problema, pois a enumeração levaria dezenas de horas; a qualidade da solução foi avaliada pela consistência entre as 30 execuções e pela comparação com as soluções dos Estudos~1 e~2 nos mesmos cenários.
+Foi empregado o algoritmo selecionado no Estudo~2 (\ac{DE} com $N = 30$, $F = 0{,}5$ e $CR = 0{,}9$), com 30 execuções de 3000 avaliações e sementes 20000 a 20029. Como cada avaliação envolve 26 fluxos de potência, cada execução corresponde a até 78 mil fluxos de potência, e o \textit{cache} de soluções foi mantido. Não foi construído um valor de referência independente para esse problema, pois a enumeração levaria dezenas de horas; a qualidade da solução foi avaliada pela consistência entre as 30 execuções e pela comparação com as soluções dos Estudos~1 e~2 nos mesmos cenários.
+
+% =====================================================================
+\section{Análise e Validação dos Resultados}
+\label{sec:met-validacao}
+
+Concluída a descrição dos três estudos, a validação das soluções foi conduzida em quatro níveis. No primeiro, as soluções finais das metaheurísticas foram comparadas com o valor de referência obtido por enumeração dos pares de barras (Seções~\ref{subsec:met-referencia} e~\ref{subsec:dev-ref-fp}), para medir a distância absoluta de cada algoritmo ao melhor valor conhecido. No segundo, as melhores soluções foram novamente simuladas a partir da recompilação completa do circuito, verificando-se a coincidência das perdas com os valores obtidos durante a otimização e a ausência de qualquer termo de penalidade, isto é, o atendimento simultâneo às restrições de tensão, carregamento e penetração. No terceiro, foram analisados os perfis de tensão em função da distância à subestação, o carregamento do transformador XFM1 e a redução percentual das perdas em relação ao caso base, para interpretar fisicamente as localizações escolhidas. No quarto, as soluções obtidas para o instante de carga nominal foram simuladas ao longo dos dias típico e crítico do Estudo~3 (Seção~\ref{sec:dev-estudo3}), para verificar sua validade fora da condição para a qual foram otimizadas.

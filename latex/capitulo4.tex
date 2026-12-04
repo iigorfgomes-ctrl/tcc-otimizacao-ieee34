@@ -1,7 +1,7 @@
-\chapter{Metodologia}
+\chapter{Metodologia e Desenvolvimento}
 \label{cap:metodologia}
 
-Este capítulo descreve o procedimento adotado para atingir os objetivos estabelecidos no Capítulo~\ref{cap:objetivos}. A metodologia foi organizada em quatro etapas sequenciais e interdependentes, ilustradas na Fig.~\ref{fig:fluxo-metodologico}: (i) pesquisa bibliográfica; (ii) caracterização dos modelos da rede, das cargas, da geração e dos dados de entrada; (iii) simulação computacional, realizada em três estudos de complexidade crescente; e (iv) análise e validação dos resultados. Este capítulo apresenta os elementos comuns a todos os estudos (modelos, caso base, ambiente computacional, métricas e testes estatísticos). A implementação e o protocolo específico de cada estudo são detalhados no Capítulo~\ref{cap:desenvolvimento}.
+Este capítulo descreve o procedimento adotado para atingir os objetivos estabelecidos na Seção~\ref{sec:objetivos}. A metodologia foi organizada em quatro etapas sequenciais e interdependentes, ilustradas na Fig.~\ref{fig:fluxo-metodologico}: (i) pesquisa bibliográfica; (ii) caracterização dos modelos da rede, das cargas, da geração e dos dados de entrada; (iii) simulação computacional, realizada em três estudos de complexidade crescente; e (iv) análise e validação dos resultados. Inicialmente, são apresentados os elementos comuns a todos os estudos (modelos, caso base, ambiente computacional, medidas de desempenho e testes estatísticos). Em seguida, a partir da Seção~\ref{sec:dev-verificacao}, são detalhados a implementação e o protocolo específico de cada estudo. Por fim, a Seção~\ref{sec:met-validacao} descreve a análise e a validação das soluções obtidas.
 
 \begin{figure}[htb]
 	\caption{\label{fig:fluxo-metodologico}Fluxograma das etapas metodológicas do trabalho.}
@@ -37,7 +37,7 @@ Este capítulo descreve o procedimento adotado para atingir os objetivos estabel
 
 A primeira etapa consistiu em uma revisão bibliográfica de caráter exploratório, conduzida nas bases IEEE Xplore, ScienceDirect, MDPI, SpringerLink e arXiv, além de livros-texto clássicos de sistemas de distribuição \cite{Kersting:2017,Monticelli:1983}, de documentos regulatórios \cite{ANEEL:PRODIST8,Brasil:Lei14300} e de normas técnicas \cite{IEEE:1547-2018,ABNT:NBR16149}. Foram empregadas combinações dos descritores \textit{distributed generation allocation}, \textit{hosting capacity}, \textit{optimal power flow}, \textit{metaheuristics}, \textit{OpenDSS}, \textit{virtual power plants} e \textit{digital twin}, priorizando-se publicações dos últimos cinco anos. Foram mantidas, por serem referências seminais da área, apenas as fontes anteriores que definem o alimentador de teste \cite{Kersting:1991}, as equações de fluxo e sua relaxação \cite{Baran:1989,Farivar:2013}, a fórmula de perdas \cite{Acharya:2006}, os algoritmos originais comparados e as bases estatísticas da comparação \cite{Derrac:2011,Wolpert:1997}, além de livros-texto e normas.
 
-O material selecionado foi organizado em seis eixos temáticos, que estruturam o Capítulo~\ref{cap:revisao}: (i) impactos técnicos da \ac{GD} e capacidade de hospedagem; (ii) modelagem de redes reais a partir de dados abertos e simulação no \ac{OpenDSS}; (iii) formulações de fluxo de potência ótimo e suas relaxações; (iv) metaheurísticas aplicadas ao planejamento e à operação de recursos distribuídos; (v) agregação de recursos energéticos distribuídos em usinas virtuais; e (vi) gêmeos digitais de redes elétricas. A partir dessa síntese, foram definidos o caso de estudo, o modelo de \ac{GD}, as restrições técnicas e o conjunto de algoritmos comparados.
+O material selecionado foi organizado em seis eixos temáticos, que estruturam a Seção~\ref{sec:intro-contexto} e a primeira parte do Capítulo~\ref{cap:revisao}: (i) impactos técnicos da \ac{GD} e capacidade de hospedagem; (ii) modelagem de redes reais a partir de dados abertos e simulação no \ac{OpenDSS}; (iii) formulações de fluxo de potência ótimo e suas relaxações; (iv) metaheurísticas aplicadas ao planejamento e à operação de recursos distribuídos; (v) agregação de recursos energéticos distribuídos em usinas virtuais; e (vi) gêmeos digitais de redes elétricas. A partir dessa síntese, foram definidos o caso de estudo, o modelo de \ac{GD}, as restrições técnicas e o conjunto de algoritmos comparados.
 
 % =====================================================================
 \section{Caracterização dos Modelos Elétricos e dos Dados}
@@ -164,7 +164,8 @@ As simulações foram realizadas com o \ac{OpenDSS} \cite{Dugan:2022}, controlad
 			Matplotlib & 3.10 --- gráficos \\
 			Jupyter + ipywidgets & ambiente de execução e simulador interativo \\
 			Sistema operacional & Windows 10 Pro (64 bits) \\
-			% PREENCHER: processador e memória
+			Processador & Intel Core i5-10210U (1,6\,GHz, 4 núcleos / 8 \textit{threads}) \\
+			Memória RAM & 8\,GB \\
 			\bottomrule
 		\end{tabular}%
 	}{%
@@ -175,7 +176,7 @@ As simulações foram realizadas com o \ac{OpenDSS} \cite{Dugan:2022}, controlad
 \subsection{Organização dos estudos}
 \label{subsec:met-estudos}
 
-A simulação computacional foi organizada em três estudos de complexidade crescente, resumidos na Tab.~\ref{tab:estudos}. Cada estudo parte das conclusões do anterior. O Estudo~1 compara oito metaheurísticas em um problema com solução de referência conhecida; o Estudo~2 torna o problema mais difícil, com o fator de potência como variável, e investiga o efeito dos parâmetros dos três algoritmos que obtiveram melhor desempenho no Estudo~1; e o Estudo~3 verifica se as soluções obtidas para um único instante permanecem adequadas ao longo de um dia, empregando o algoritmo selecionado no Estudo~2 para otimizar a instalação de usinas fotovoltaicas. A implementação de cada estudo é descrita no Capítulo~\ref{cap:desenvolvimento}.
+A simulação computacional foi organizada em três estudos de complexidade crescente, resumidos na Tab.~\ref{tab:estudos}. Cada estudo parte das conclusões do anterior. O Estudo~1 compara oito metaheurísticas em um problema com solução de referência conhecida; o Estudo~2 torna o problema mais difícil, com o fator de potência como variável, e investiga o efeito dos parâmetros dos três algoritmos que obtiveram melhor desempenho no Estudo~1; e o Estudo~3 verifica se as soluções obtidas para um único instante permanecem adequadas ao longo de um dia, empregando o algoritmo selecionado no Estudo~2 para otimizar a instalação de usinas fotovoltaicas. A implementação de cada estudo é descrita a partir da Seção~\ref{sec:dev-verificacao}.
 
 \begin{table}[htb]
 	\IBGEtab{%
@@ -208,12 +209,12 @@ A simulação computacional foi organizada em três estudos de complexidade cres
 Quanto à convergência numérica do fluxo de potência, foram mantidos os critérios padrão do \ac{OpenDSS} (tolerância de $10^{-4}$\unid{pu} na variação das tensões entre iterações). O indicador de convergência é verificado em todas as avaliações, e eventuais soluções não convergidas são penalizadas, sendo, na prática, descartadas pelos algoritmos.
 
 % =====================================================================
-\section{Métricas de Desempenho e Análise Estatística}
+\section{Medidas de Desempenho e Análise Estatística}
 \label{subsec:met-metricas}
 
 Como as metaheurísticas são estocásticas, cada configuração de algoritmo foi executada $R = 30$ vezes, com sementes do gerador de números pseudoaleatórios fixas e distintas, para que os experimentos sejam integralmente reprodutíveis. O critério de parada foi sempre o esgotamento de um orçamento de $T = 3000$ avaliações da função objetivo. A adoção de um orçamento fixo de avaliações, em vez de um número fixo de iterações, assegura comparação equitativa entre algoritmos com diferentes números de avaliações por iteração \cite{Derrac:2011}.
 
-Sejam $f_r$ o melhor valor obtido na execução $r$, $h_r(t)$ o melhor valor encontrado até a $t$-ésima avaliação e $f^{*}$ o melhor valor conhecido para o problema, isto é, o menor valor entre o ótimo de referência (Seções~\ref{subsec:met-referencia} e~\ref{subsec:dev-ref-fp}) e todas as execuções realizadas. Para cada configuração, foram calculados a média, o desvio-padrão amostral, a mediana, o melhor e o pior valor de $\{f_r\}_{r=1}^{R}$, além do tempo médio de processamento por execução. A precisão é expressa pelo desvio relativo ao melhor valor conhecido,
+Sejam $f_r$ o melhor valor obtido na execução $r$, $h_r(t)$ o melhor valor encontrado até a $t$-ésima avaliação e $f^{*}$ o melhor valor conhecido para o problema, isto é, o menor valor entre o valor de referência (Seções~\ref{subsec:met-referencia} e~\ref{subsec:dev-ref-fp}) e todas as execuções realizadas. Para cada configuração, foram calculados a média, o desvio-padrão amostral, a mediana, o melhor e o pior valor de $\{f_r\}_{r=1}^{R}$, além do tempo médio de processamento por execução. A precisão é expressa pelo desvio relativo ao melhor valor conhecido,
 \begin{equation}
 	\label{eq:desvio-relativo}
 	\delta_r = 100\, \frac{f_r - f^{*}}{f^{*}} \quad (\%),
@@ -249,9 +250,3 @@ As comparações foram complementadas por testes estatísticos não paramétrico
 \end{itemize}
 
 Complementarmente, são analisadas as curvas de convergência (mediana de $h_r(t)$ ao longo das avaliações), os diagramas de caixa da distribuição de $f_r$ e a frequência das soluções finais (pares de barras) encontradas.
-
-% =====================================================================
-\section{Análise e Validação dos Resultados}
-\label{sec:met-validacao}
-
-A validação das soluções foi conduzida em quatro níveis. No primeiro, as soluções finais das metaheurísticas foram comparadas com o ótimo de referência obtido por enumeração dos pares de barras, para medir a distância absoluta de cada algoritmo ao ótimo. No segundo, as melhores soluções foram novamente simuladas a partir da recompilação completa do circuito, verificando-se a coincidência das perdas com os valores obtidos durante a otimização e a ausência de qualquer termo de penalidade, isto é, o atendimento simultâneo às restrições de tensão, carregamento e penetração. No terceiro, foram analisados os perfis de tensão em função da distância à subestação, o carregamento do transformador XFM1 e a redução percentual das perdas em relação ao caso base, para interpretar fisicamente as localizações escolhidas. No quarto, as soluções obtidas para o instante de carga nominal foram simuladas ao longo de dias típico e crítico, para verificar sua validade fora da condição para a qual foram otimizadas.

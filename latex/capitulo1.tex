@@ -1,38 +1,85 @@
-\chapter{Objetivos}
+\chapter{Introdução}
+\label{cap:introducao}
 \label{cap:objetivos}
 
-A crescente inserção de \ac{GD} nas redes de distribuição, impulsionada pelo marco legal da micro e minigeração distribuída \cite{Brasil:Lei14300}, que já soma 45\unid{GW} instalados no país \cite{EPE:2026}, altera o comportamento tradicionalmente radial e unidirecional dos alimentadores. Dependendo do ponto de conexão e da potência instalada, a \ac{GD} pode reduzir as perdas técnicas e melhorar o perfil de tensão ou, ao contrário, provocar sobretensões, fluxo reverso e sobrecarga de equipamentos \cite{Qamar:2023,Felber:2024}. A escolha do local e da potência das unidades geradoras constitui, portanto, um problema de otimização combinatória e não linear, cuja solução exige a avaliação repetida do fluxo de potência da rede. Com base nesse problema, são estabelecidos os objetivos apresentados a seguir.
+A transição das redes de distribuição de uma condição passiva, com fluxo unidirecional da subestação para as cargas, para uma condição ativa, com múltiplas fontes de pequeno porte conectadas ao longo dos alimentadores, tem mobilizado uma literatura extensa e multidisciplinar. Este capítulo apresenta o contexto e a motivação do trabalho, seus objetivos e suas principais contribuições.
 
-\section{Objetivo Geral}
+% =====================================================================
+\section{Contextualização e Motivação}
+\label{sec:intro-contexto}
+\label{sec:rev-impactos}
+
+Em 2025, a micro e minigeração distribuída no Brasil atingiu 45,0\unid{GW} de potência instalada e gerou 54,5\unid{TWh}, com a fonte fotovoltaica respondendo por 99\,\% dessa capacidade \cite{EPE:2026}. Como mostra a Tab.~\ref{tab:mmgd-ben}, a potência instalada foi multiplicada por cerca de 21 e a energia anual gerada por cerca de 24 entre 2019 e 2025, com acréscimos de 8 a 10\unid{GW} por ano desde 2022.
+
+\begin{table}[htb]
+	\IBGEtab{%
+		\caption{Evolução da micro e minigeração distribuída no Brasil, 2019--2025.}%
+		\label{tab:mmgd-ben}
+	}{%
+		\begin{tabular}{ccccc}
+			\toprule
+			& \multicolumn{2}{c}{\textbf{Potência instalada (MW)}} & \multicolumn{2}{c}{\textbf{Energia gerada (GWh)}} \\
+			\cmidrule(lr){2-3} \cmidrule(lr){4-5}
+			\textbf{Ano} & \textbf{Total} & \textbf{Fotovoltaica} & \textbf{Total} & \textbf{Fotovoltaica} \\
+			\midrule
+			2019 & 2.162  & 1.992  & 2.226  & 1.659  \\
+			2020 & 4.768  & 4.635  & 5.269  & 4.764  \\
+			2021 & 8.965  & 8.771  & 9.810  & 9.019  \\
+			2022 & 17.325 & 17.066 & 18.423 & 17.378 \\
+			2023 & 26.627 & 26.366 & 30.950 & 29.813 \\
+			2024 & 36.168 & 35.892 & 42.268 & 41.006 \\
+			2025 & 45.040 & 44.742 & 54.483 & 53.144 \\
+			\bottomrule
+		\end{tabular}%
+	}{%
+		\fonte{Adaptado de \citeonline[Tabs.~5.5b e I.2.b]{EPE:2026}.}%
+	}
+\end{table}
+
+Esse crescimento foi consolidado pelo marco legal da micro e minigeração distribuída \cite{Brasil:Lei14300}, que, ao mesmo tempo, transferiu às distribuidoras a responsabilidade de avaliar, conexão a conexão, se a rede comporta a nova injeção de potência. Com isso, além de incentivar a geração local, é preciso integrá-la sem comprometer a qualidade do fornecimento.
+
+Há consenso na literatura de que os efeitos da \ac{GD} sobre a rede podem ser benéficos ou prejudiciais, conforme o ponto de conexão, a potência injetada e a coincidência entre geração e demanda \cite{Qamar:2023}. Em níveis moderados de penetração e próxima às cargas, a \ac{GD} reduz o fluxo nos ramos a montante, diminuindo as perdas e elevando as tensões em alimentadores com queda de tensão acentuada. À medida que a penetração cresce, contudo, surgem efeitos adversos: elevação de tensão acima dos limites regulatórios, fluxo reverso na subestação, sobrecarga de condutores e transformadores, interferência com a coordenação da proteção e aumento da distorção harmônica \cite{Qamar:2023,Felber:2024}. Entre esses efeitos, a sobretensão é apontada como a principal restrição técnica associada à geração fotovoltaica \cite{Felber:2024}. Por isso, os estudos de integração dão destaque aos limites de tensão estabelecidos pelo Módulo~8 do \ac{PRODIST} \cite{ANEEL:PRODIST8} e aos requisitos de interconexão da norma IEEE 1547 \cite{IEEE:1547-2018}.
+
+Esse duplo efeito foi formalizado no conceito de capacidade de hospedagem (\textit{hosting capacity}), definida como a máxima potência de \ac{GD} que pode ser conectada a uma rede sem que nenhum índice de desempenho ultrapasse seu limite aceitável \cite{Qamar:2023}. A revisão de \citeonline{Qamar:2023} organiza o tema em definições, índices de desempenho, metodologias de determinação e técnicas de ampliação, e mostra que a capacidade de hospedagem não é uma propriedade única do alimentador, mas depende do critério limitante considerado (sobretensão, subtensão, harmônicos, sobrecarga de equipamentos ou falha da proteção). Os resultados de \citeonline{Felber:2024}, discutidos a seguir, mostram ainda a influência da localização das unidades, tema central do presente trabalho. A mesma potência total pode ser tecnicamente aceitável ou inaceitável conforme sua distribuição espacial ao longo da rede; assim, o problema de integração torna-se também um problema de alocação.
+
+Entre as técnicas de ampliação da capacidade de hospedagem discutidas por \citeonline{Qamar:2023}, destaca-se o controle da potência reativa dos próprios inversores, que não exige investimento na rede. Os requisitos de conexão já preveem esse recurso: a norma IEEE 1547 estabelece modos de operação com fator de potência constante, \textit{volt-var} e potência reativa constante \cite{IEEE:1547-2018}, e, no Brasil, a ABNT NBR 16149 exige que inversores fotovoltaicos com potência superior a 6\kW{} sejam capazes de operar com fator de potência ajustável entre 0,90 indutivo e 0,90 capacitivo \cite{ABNT:NBR16149}. Ao absorver reativo, a unidade reduz a elevação de tensão provocada pela injeção de potência ativa e permite conectar mais geração no mesmo ponto; em contrapartida, a circulação adicional de reativo aumenta as correntes e, potencialmente, as perdas. O fator de potência das unidades pode, portanto, ser tratado como variável de projeto, que interage com a localização e com a potência.
+
+A literatura também ressalta a coincidência temporal entre geração e demanda \cite{Qamar:2023}. A condição mais severa para a sobretensão não ocorre no pico de carga, mas quando a carga é leve e a geração é elevada, como ao meio-dia de um fim de semana ensolarado em um alimentador com geração fotovoltaica. Uma alocação dimensionada para um único ponto de operação pode, assim, ser adequada nesse ponto e violar limites em outros momentos do dia. Por esse motivo, as soluções devem ser verificadas em simulações de séries temporais.
+
+A escolha do local, da potência e do fator de potência das unidades geradoras constitui, portanto, um problema de otimização combinatória e não linear, cuja solução exige a avaliação repetida do fluxo de potência da rede. Com base nesse problema, são estabelecidos os objetivos apresentados a seguir.
+
+% =====================================================================
+\section{Objetivos}
+\label{sec:objetivos}
+
+\subsection{Objetivo Geral}
 \label{sec:objetivo-geral}
 
-Desenvolver e validar uma metodologia computacional, baseada na integração entre a linguagem Python e o simulador \ac{OpenDSS} por meio da biblioteca \textit{py-dss-interface}, para a determinação da localização, da potência e do fator de potência ótimos de unidades de \ac{GD} no alimentador de teste IEEE 34 barras, com o objetivo de minimizar as perdas ativas de distribuição sob restrições de tensão, carregamento e penetração, comparando o desempenho de diferentes técnicas metaheurísticas em relação a ótimos de referência obtidos por busca exaustiva e verificando a validade das soluções ao longo de um dia de operação, com dados reais de carga e de geração fotovoltaica.
+Desenvolver e validar uma metodologia computacional, baseada na integração entre a linguagem Python e o simulador \ac{OpenDSS} por meio da biblioteca \textit{py-dss-interface}, para a determinação da localização, da potência e do fator de potência de unidades de \ac{GD} no alimentador de teste IEEE 34 barras que minimizem as perdas ativas de distribuição sob restrições de tensão, carregamento e penetração, comparando o desempenho de diferentes técnicas metaheurísticas em relação a valores de referência obtidos por busca exaustiva e verificando a validade das soluções ao longo de um dia de operação, com dados reais de carga e de geração fotovoltaica.
 
-\section{Objetivos Específicos}
+\subsection{Objetivos Específicos}
 \label{sec:objetivos-especificos}
 
 Para que o objetivo geral seja alcançado, são definidos os seguintes objetivos específicos:
 
 \begin{enumerate}
-	\item Realizar levantamento bibliográfico sobre os impactos técnicos da \ac{GD} em redes de distribuição, a regulação brasileira aplicável \cite{ANEEL:PRODIST8}, os métodos de fluxo de potência ótimo e as metaheurísticas empregadas na alocação de recursos energéticos distribuídos;
+	\item Modelar o alimentador IEEE 34 barras \cite{Kersting:1991} no \ac{OpenDSS} e implementar, em Python, um avaliador determinístico da função objetivo (perdas ativas com penalidades para as restrições de tensão, carregamento e penetração), integrado ao simulador via \textit{py-dss-interface};
 
-	\item Modelar o alimentador IEEE 34 barras \cite{Kersting:1991} no \ac{OpenDSS}, caracterizando suas cargas, linhas, transformadores e reguladores de tensão, e estabelecer o caso base de referência (perdas, perfil de tensão e carregamento dos ramos);
+	\item Comparar o desempenho de oito metaheurísticas --- \ac{PSO}, \ac{GA}, \ac{DE}, \ac{GWO}, \ac{WOA}, \ac{ABC}, \ac{CSA} e \ac{TLBO} --- na alocação de \ac{GD} com fator de potência unitário, e a dos três algoritmos de melhor desempenho com fator de potência variável, em múltiplas execuções independentes e com testes estatísticos não paramétricos, tomando como referência os valores obtidos por enumeração das barras candidatas;
 
-	\item Caracterizar o modelo de \ac{GD} a ser empregado (gerador trifásico de potência constante, com fator de potência unitário ou ajustável na faixa da ABNT NBR 16149 \cite{ABNT:NBR16149}, e usina fotovoltaica com geração horária) e identificar o conjunto de barras trifásicas candidatas à conexão;
+	\item Investigar a influência dos parâmetros dos algoritmos de melhor desempenho e validar o ajuste obtido em execuções independentes daquelas usadas para obtê-lo;
 
-	\item Formular matematicamente o problema de alocação ótima de \ac{GD}, definindo as variáveis de decisão, a função objetivo de perdas ativas e o tratamento das restrições de tensão, carregamento de linhas e transformadores e penetração máxima por meio de funções de penalidade, nas versões com fator de potência unitário e variável;
-
-	\item Implementar, em Python, uma rotina de avaliação determinística da função objetivo integrada ao \ac{OpenDSS} via \textit{py-dss-interface}, contemplando a restauração dos \textit{taps} dos reguladores, o reaproveitamento de soluções já avaliadas e o controle do orçamento de avaliações;
-
-	\item Implementar oito metaheurísticas --- \ac{PSO}, \ac{GA}, \ac{DE}, \ac{GWO}, \ac{WOA}, \ac{ABC}, \ac{CSA} e \ac{TLBO} --- e a busca aleatória como referência mínima, todas sob a mesma codificação e o mesmo número de avaliações do fluxo de potência;
-
-	\item Obter ótimos de referência para os problemas com fator de potência unitário e variável por meio da enumeração de todas as combinações de barras candidatas, associada à otimização local das potências e do reativo;
-
-	\item Analisar estatisticamente o desempenho dos algoritmos, em múltiplas execuções independentes, quanto à qualidade da solução, à dispersão dos resultados, à taxa de sucesso, à velocidade de convergência e ao custo computacional, com o apoio de testes não paramétricos;
-
-	\item Investigar a influência dos parâmetros dos algoritmos de melhor desempenho no problema com fator de potência variável e validar o ajuste obtido em execuções independentes daquelas usadas para obtê-lo;
-
-	\item Construir curvas horárias de carga e de geração fotovoltaica representativas de um alimentador rural do interior da Bahia, a partir da \ac{BDGD} e do PVGIS, e avaliar as soluções obtidas ao longo de dias típico e crítico, reotimizando a alocação para o dia inteiro;
-
-	\item Validar as soluções obtidas por meio da verificação de factibilidade técnica (perfil de tensão, carregamento dos ramos e penetração) e da comparação com o caso base e com o ótimo de referência.
+	\item Verificar as soluções obtidas ao longo de um dia de operação, com curvas horárias de carga de um alimentador rural do interior da Bahia, obtidas da \ac{BDGD}, e de geração fotovoltaica, obtidas do PVGIS.
 \end{enumerate}
+
+% =====================================================================
+\section{Contribuições do Trabalho}
+\label{sec:contribuicoes}
+
+As principais contribuições deste trabalho são:
+\begin{itemize}
+	\item uma rotina aberta, em Python, de avaliação determinística da alocação de \ac{GD} sobre o modelo completo do \ac{OpenDSS}, com tratamento explícito do estado dos reguladores, \textit{cache} de soluções e controle do orçamento de avaliações;
+	\item a comparação de oito metaheurísticas com orçamento idêntico e em relação a valores de referência obtidos por enumeração, com medida da distância absoluta de cada algoritmo ao melhor valor conhecido;
+	\item um protocolo de ajuste de parâmetros com separação entre sementes de ajuste e de teste, testes não paramétricos e intervalos de confiança, que mostrou o risco de adotar configurações escolhidas e avaliadas no mesmo conjunto de execuções;
+	\item a demonstração, com dados reais de carga (\ac{BDGD} da Neoenergia Coelba) e de geração fotovoltaica (PVGIS) do interior da Bahia, de que soluções otimizadas para o instante de carga nominal podem violar limites de tensão em outros momentos do dia, e de que a consideração de um cenário crítico na otimização elimina essa violação com pequeno aumento das perdas.
+\end{itemize}
