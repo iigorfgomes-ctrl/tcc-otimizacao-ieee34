@@ -2,8 +2,6 @@
 
 Referências bibliográficas do projeto. Os PDFs dos artigos não são distribuídos neste repositório; as referências completas estão no texto do TCC (`latex/`).
 
-Organização sugerida:
-
 | Pasta | Conteúdo |
 |---|---|
 | `capacidade-hospedagem/` | Hosting capacity e impactos da GD em redes de distribuição |
