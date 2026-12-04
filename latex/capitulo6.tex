@@ -1,7 +1,7 @@
 \chapter{Resultados Obtidos}
 \label{cap:resultados}
 
-Este capítulo apresenta e discute os resultados dos três estudos descritos no Capítulo~\ref{cap:metodologia}, na mesma ordem. Inicialmente, caracteriza-se o caso base, em regime permanente e ao longo do dia. Em seguida, são apresentados a comparação das oito metaheurísticas (Estudo~1), o efeito do controle de reativo e dos parâmetros dos algoritmos (Estudo~2) e a avaliação das soluções ao longo de um dia (Estudo~3). O capítulo se encerra com uma síntese dos resultados e do custo computacional. Salvo indicação em contrário, os valores de $f$ correspondem a soluções factíveis e, portanto, coincidem com as perdas ativas, em quilowatts, ou com a energia perdida no dia, em quilowatts-hora.
+Este capítulo apresenta e discute os resultados dos três estudos descritos no Capítulo~\ref{cap:metodologia}, na mesma ordem. Inicialmente, caracteriza-se o caso base, em regime permanente e ao longo do dia. Em seguida, são apresentados a comparação das oito meta-heurísticas (Estudo~1), o efeito do controle de reativo e dos parâmetros dos algoritmos (Estudo~2) e a avaliação das soluções ao longo de um dia (Estudo~3). O capítulo se encerra com uma síntese dos resultados e do custo computacional. Salvo indicação em contrário, os valores de $f$ correspondem a soluções factíveis e, portanto, coincidem com as perdas ativas, em quilowatts, ou com a energia perdida no dia, em quilowatts-hora.
 
 % =====================================================================
 \section{Caso Base}
@@ -81,7 +81,7 @@ A Fig.~\ref{fig:s8-melhor-por-barra} mostra, para cada barra, as menores perdas 
 	}
 \end{table}
 
-\subsection{Desempenho das metaheurísticas}
+\subsection{Desempenho das meta-heurísticas}
 \label{subsec:res-desempenho1}
 
 A Tab.~\ref{tab:estatisticas-estudo1} apresenta as estatísticas das 30 execuções de cada algoritmo. A melhor execução do \ac{PSO} atingiu $f = 19{,}626$\kW{}, ligeiramente abaixo do valor de referência (19,628\kW{}), e passou a ser o melhor valor conhecido, $f^{*}$. A diferença, de 0,002\kW{}, decorre de a penalidade de tensão ser contínua e aceitar violações da ordem de $3 \times 10^{-7}$\unid{pu}, desprezíveis diante da tolerância de convergência do fluxo de potência; na prática, as duas soluções são equivalentes. O limiar de sucesso a 1\,\% é, assim, de 19,822\kW{}.
@@ -128,15 +128,15 @@ As Figs.~\ref{fig:s8-convergencia} a~\ref{fig:s8-sucesso} complementam a anális
 	\legend{Fonte: elaborado pelo autor.}
 \end{figure}
 
-\begin{figure}[htb]
+\begin{figure}[!htbp]
 	\caption[Diferença entre o valor final da função objetivo e o melhor valor conhecido nas 30 execuções de cada algoritmo (Estudo 1).]{\label{fig:s8-dispersao}Diferença percentual entre o valor final da função objetivo e o melhor valor conhecido nas 30 execuções de cada algoritmo e da busca aleatória (Estudo 1), em ordem crescente da mediana. O eixo vertical está em escala logarítmica (linear abaixo de 0,01\,\%), o valor 0 indica que a execução atingiu o melhor valor conhecido, e a linha tracejada marca o limiar de sucesso de 1\,\%.}
 	\begin{center}
-		\includegraphics[width=1\linewidth]{./Figuras/s8-dispersao.pdf}
+		\includegraphics[width=0.9\linewidth]{./Figuras/s8-dispersao.pdf}
 	\end{center}
 	\legend{Fonte: elaborado pelo autor.}
-\end{figure}
 
-\begin{figure}[htb]
+	\vspace{1.5\baselineskip}
+
 	\caption{\label{fig:s8-sucesso}Taxa de sucesso a 1\,\% do melhor valor conhecido no Estudo 1.}
 	\begin{center}
 		\includegraphics[width=0.75\linewidth]{./Figuras/s8-sucesso.pdf}
@@ -148,6 +148,14 @@ As Figs.~\ref{fig:s8-convergencia} a~\ref{fig:s8-sucesso} complementam a anális
 \label{subsec:res-solucao1}
 
 A Tab.~\ref{tab:solucao-estudo1} compara a melhor solução encontrada (1020\kW{} na barra 844 e 453\kW{} na barra 890) com o caso base, e a Fig.~\ref{fig:s8-perfil-tensao} mostra o perfil de tensão correspondente. A alocação reduz as perdas de 273,5\kW{} para 19,6\kW{}, eleva a tensão mínima de 0,923\unid{pu} para 0,991\unid{pu} e reduz o carregamento máximo de 105\,\% para 46\,\%, eliminando todas as violações do caso base. A unidade da barra 890 supre localmente a carga do ramal de 4,16\kV{} e alivia o XFM1, enquanto a da barra 844 fica próxima ao centro de carga do final do tronco.
+
+\begin{figure}[!htbp]
+	\caption{\label{fig:s8-perfil-tensao}Perfil de tensão nas barras trifásicas no caso base e na melhor solução do Estudo 1, em função da distância à subestação. A linha indica a menor tensão entre as fases de cada barra, e a faixa vai até a maior. Os degraus verticais correspondem aos reguladores e ao transformador XFM1, as linhas tracejadas indicam os limites de 0,95 e 1,05\,pu, os círculos vermelhos marcam as barras abaixo de 0,95\,pu no caso base e os triângulos, as barras com GD. Os ramais monofásicos foram omitidos.}
+	\begin{center}
+		\includegraphics[width=1\linewidth]{./Figuras/s8-perfil-tensao.pdf}
+	\end{center}
+	\legend{Fonte: elaborado pelo autor.}
+\end{figure}
 
 A melhor solução encontrada situa-se na fronteira da restrição de sobretensão, com tensão máxima de 1,051\unid{pu}, o limite adotado. Aumentar a potência das unidades reduziria um pouco mais as perdas, mas violaria esse limite. Observa-se também que a potência total instalada, de 1473\kW{}, corresponde a 83\,\% da carga nominal, abaixo do limite de penetração; a restrição ativa é a de tensão.
 
@@ -172,14 +180,7 @@ A melhor solução encontrada situa-se na fronteira da restrição de sobretens�
 	}
 \end{table}
 
-\begin{figure}[htb]
-	\caption{\label{fig:s8-perfil-tensao}Perfil de tensão nas barras trifásicas no caso base e na melhor solução do Estudo 1, em função da distância à subestação. A linha indica a menor tensão entre as fases de cada barra, e a faixa vai até a maior. Os degraus verticais correspondem aos reguladores e ao transformador XFM1, as linhas tracejadas indicam os limites de 0,95 e 1,05\,pu, os círculos vermelhos marcam as barras abaixo de 0,95\,pu no caso base e os triângulos, as barras com GD. Os ramais monofásicos foram omitidos.}
-	\begin{center}
-		\includegraphics[width=1\linewidth]{./Figuras/s8-perfil-tensao.pdf}
-	\end{center}
-	\legend{Fonte: elaborado pelo autor.}
-\end{figure}
-
+\FloatBarrier
 % =====================================================================
 \section{Estudo 2: Fator de Potência Variável e Ajuste de Parâmetros}
 \label{sec:res-estudo2}

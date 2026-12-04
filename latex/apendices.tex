@@ -20,12 +20,12 @@ A Listagem~\ref{lst:ap-avaliador} contém a preparação do circuito, a função
 
 \lstinputlisting[language=Python, caption={Avaliador da função objetivo e decodificação das soluções.}, label={lst:ap-avaliador}]{./codigo/avaliador.py}
 
-\section{Metaheurísticas}
+\section{Meta-heurísticas}
 \label{ap:metaheuristicas}
 
-A Listagem~\ref{lst:ap-metaheuristicas} contém as implementações das oito metaheurísticas e da busca aleatória empregadas no Estudo~1, com os parâmetros da Tab.~\ref{tab:parametros}. Todas recebem o avaliador (\texttt{ev}) e um gerador de números aleatórios (\texttt{rng}) e operam no hipercubo $[0,1]^D$ até esgotar o orçamento. No Estudo~2, as funções do \ac{DE}, do \ac{GA} e do \ac{GWO} foram reescritas com os parâmetros expostos (Seção~\ref{subsec:dev-parametrizacao}), mantendo a mesma lógica.
+A Listagem~\ref{lst:ap-metaheuristicas} contém as implementações das oito meta-heurísticas e da busca aleatória empregadas no Estudo~1, com os parâmetros da Tab.~\ref{tab:parametros}. Todas recebem o avaliador (\texttt{ev}) e um gerador de números aleatórios (\texttt{rng}) e operam no hipercubo $[0,1]^D$ até esgotar o orçamento. No Estudo~2, as funções do \ac{DE}, do \ac{GA} e do \ac{GWO} foram reescritas com os parâmetros expostos (Seção~\ref{subsec:dev-parametrizacao}), mantendo a mesma lógica.
 
-\lstinputlisting[language=Python, caption={Implementação das metaheurísticas.}, label={lst:ap-metaheuristicas}]{./codigo/metaheuristicas.py}
+\lstinputlisting[language=Python, caption={Implementação das meta-heurísticas.}, label={lst:ap-metaheuristicas}]{./codigo/metaheuristicas.py}
 
 \section{Execução e métricas do ajuste de parâmetros}
 \label{ap:metricas}

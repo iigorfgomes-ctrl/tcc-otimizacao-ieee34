@@ -1,4 +1,4 @@
-Os fundamentos teóricos que sustentam a metodologia descrita no Capítulo~\ref{cap:metodologia} são apresentados a seguir. Inicialmente, são abordadas as características das redes de distribuição e os métodos de solução do fluxo de potência, com ênfase no algoritmo empregado pelo \ac{OpenDSS}. Em seguida, são descritos os modelos de carga, de \ac{GD} e de reguladores de tensão, bem como o efeito da \ac{GD} sobre as perdas e o perfil de tensão. Por fim, são apresentados os conceitos de otimização com restrições, as oito metaheurísticas comparadas, os fundamentos da avaliação experimental de algoritmos estocásticos, a simulação de séries temporais e as ferramentas computacionais utilizadas.
+Os fundamentos teóricos que sustentam a metodologia descrita no Capítulo~\ref{cap:metodologia} são apresentados a seguir. Inicialmente, são abordadas as características das redes de distribuição e os métodos de solução do fluxo de potência, com ênfase no algoritmo empregado pelo \ac{OpenDSS}. Em seguida, são descritos os modelos de carga, de \ac{GD} e de reguladores de tensão, bem como o efeito da \ac{GD} sobre as perdas e o perfil de tensão. Por fim, são apresentados os conceitos de otimização com restrições, as oito meta-heurísticas comparadas, os fundamentos da avaliação experimental de algoritmos estocásticos, a simulação de séries temporais e as ferramentas computacionais utilizadas.
 
 % =====================================================================
 \section{Sistemas de Distribuição de Energia Elétrica}
@@ -237,10 +237,10 @@ com pesos $\lambda_j > 0$ e expoente $\gamma \geq 1$. Pesos suficientemente elev
 Por ser não convexo e conter variáveis discretas, esse problema pode apresentar múltiplos ótimos locais; por isso, empregam-se métodos de busca global. O teorema \textit{No Free Lunch} \cite{Wolpert:1997} estabelece, contudo, que nenhum algoritmo de busca é superior a outro quando o desempenho é ponderado igualmente sobre todos os problemas possíveis. Decorre daí que a escolha de um método para uma classe específica de problemas deve se basear em comparação experimental, objeto deste trabalho.
 
 % =====================================================================
-\section{Metaheurísticas}
+\section{Meta-heurísticas}
 \label{sec:ft-metaheuristicas}
 
-Metaheurísticas são estratégias de busca de alto nível, em geral inspiradas em fenômenos naturais ou sociais, que combinam exploração do espaço de busca (diversificação) e aproveitamento das regiões promissoras (intensificação) sem exigir derivadas da função objetivo. As oito metaheurísticas comparadas neste trabalho são populacionais: mantêm um conjunto de $N$ soluções candidatas $\vetor{x}_i \in \R^{D}$, atualizadas iterativamente. Nas expressões a seguir, $t$ denota a iteração, $\vetor{r}$ vetores de números aleatórios uniformes em $[0,1]$, $\odot$ o produto elemento a elemento, e $\vetor{x}^{\star}$ a melhor solução encontrada.
+Meta-heurísticas são estratégias de busca de alto nível, em geral inspiradas em fenômenos naturais ou sociais, que combinam exploração do espaço de busca (diversificação) e aproveitamento das regiões promissoras (intensificação) sem exigir derivadas da função objetivo. As oito meta-heurísticas comparadas neste trabalho são populacionais: mantêm um conjunto de $N$ soluções candidatas $\vetor{x}_i \in \R^{D}$, atualizadas iterativamente. Nas expressões a seguir, $t$ denota a iteração, $\vetor{r}$ vetores de números aleatórios uniformes em $[0,1]$, $\odot$ o produto elemento a elemento, e $\vetor{x}^{\star}$ a melhor solução encontrada.
 
 \subsection{Otimização por Enxame de Partículas (PSO)}
 \label{subsec:ft-pso}
@@ -345,7 +345,7 @@ Em ambas as fases, a nova solução é aceita somente se melhorar a função obj
 \section{Avaliação Experimental de Algoritmos Estocásticos}
 \label{sec:ft-avaliacao}
 
-Como as metaheurísticas empregam números aleatórios, duas execuções do mesmo algoritmo no mesmo problema produzem, em geral, resultados diferentes. O desempenho de um algoritmo é, portanto, uma variável aleatória, e sua avaliação requer múltiplas execuções independentes e ferramentas estatísticas \cite{Derrac:2011}.
+Como as meta-heurísticas empregam números aleatórios, duas execuções do mesmo algoritmo no mesmo problema produzem, em geral, resultados diferentes. O desempenho de um algoritmo é, portanto, uma variável aleatória, e sua avaliação requer múltiplas execuções independentes e ferramentas estatísticas \cite{Derrac:2011}.
 
 \subsection{Medidas de desempenho}
 \label{subsec:ft-medidas}
@@ -360,7 +360,7 @@ que estima o número médio de avaliações necessárias para atingir o alvo cas
 \subsection{Ajuste de parâmetros}
 \label{subsec:ft-ajuste}
 
-O desempenho de uma metaheurística depende de seus parâmetros, como o tamanho da população e as intensidades de mutação e cruzamento. O ajuste pode ser feito variando um parâmetro por vez, com os demais fixos, procedimento que mostra o efeito isolado de cada um, mas não as interações entre eles; ou por planejamentos fatoriais, que testam combinações de valores ao custo de um número de configurações que cresce exponencialmente com o número de parâmetros. Em ambos os casos, a configuração escolhida é aquela com melhor desempenho estimado em um número finito de execuções. Se o mesmo conjunto de execuções for usado para escolher e para avaliar a configuração, a estimativa é enviesada de forma otimista: entre muitas configurações de desempenho semelhante, tende a ser escolhida a que foi favorecida pelo acaso, fenômeno conhecido como maldição do vencedor (\textit{winner's curse}). Analogamente à separação entre dados de treinamento e de teste em aprendizado de máquina, a estimativa não enviesada exige que a configuração escolhida seja avaliada em execuções independentes, com sementes do gerador de números aleatórios não utilizadas na escolha.
+O desempenho de uma meta-heurística depende de seus parâmetros, como o tamanho da população e as intensidades de mutação e cruzamento. O ajuste pode ser feito variando um parâmetro por vez, com os demais fixos, procedimento que mostra o efeito isolado de cada um, mas não as interações entre eles; ou por planejamentos fatoriais, que testam combinações de valores ao custo de um número de configurações que cresce exponencialmente com o número de parâmetros. Em ambos os casos, a configuração escolhida é aquela com melhor desempenho estimado em um número finito de execuções. Se o mesmo conjunto de execuções for usado para escolher e para avaliar a configuração, a estimativa é enviesada de forma otimista: entre muitas configurações de desempenho semelhante, tende a ser escolhida a que foi favorecida pelo acaso, fenômeno conhecido como maldição do vencedor (\textit{winner's curse}). Analogamente à separação entre dados de treinamento e de teste em aprendizado de máquina, a estimativa não enviesada exige que a configuração escolhida seja avaliada em execuções independentes, com sementes do gerador de números aleatórios não utilizadas na escolha.
 
 \subsection{Testes estatísticos não paramétricos}
 \label{subsec:ft-testes}

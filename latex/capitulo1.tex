@@ -55,7 +55,7 @@ A escolha do local, da potência e do fator de potência das unidades geradoras 
 \subsection{Objetivo Geral}
 \label{sec:objetivo-geral}
 
-Desenvolver e validar uma metodologia computacional, baseada na integração entre a linguagem Python e o simulador \ac{OpenDSS} por meio da biblioteca \textit{py-dss-interface}, para a determinação da localização, da potência e do fator de potência de unidades de \ac{GD} no alimentador de teste IEEE 34 barras que minimizem as perdas ativas de distribuição sob restrições de tensão, carregamento e penetração, comparando o desempenho de diferentes técnicas metaheurísticas em relação a valores de referência obtidos por busca exaustiva e verificando a validade das soluções ao longo de um dia de operação, com dados reais de carga e de geração fotovoltaica.
+Desenvolver e validar uma metodologia computacional, baseada na integração entre a linguagem Python e o simulador \ac{OpenDSS} por meio da biblioteca \textit{py-dss-interface}, para a determinação da localização, da potência e do fator de potência de unidades de \ac{GD} no alimentador de teste IEEE 34 barras que minimizem as perdas ativas de distribuição sob restrições de tensão, carregamento e penetração, comparando o desempenho de diferentes técnicas meta-heurísticas em relação a valores de referência obtidos por busca exaustiva e verificando a validade das soluções ao longo de um dia de operação, com dados reais de carga e de geração fotovoltaica.
 
 \subsection{Objetivos Específicos}
 \label{sec:objetivos-especificos}
@@ -65,7 +65,7 @@ Para que o objetivo geral seja alcançado, são definidos os seguintes objetivos
 \begin{enumerate}
 	\item Modelar o alimentador IEEE 34 barras \cite{Kersting:1991} no \ac{OpenDSS} e implementar, em Python, um avaliador determinístico da função objetivo (perdas ativas com penalidades para as restrições de tensão, carregamento e penetração), integrado ao simulador via \textit{py-dss-interface};
 
-	\item Comparar o desempenho de oito metaheurísticas --- \ac{PSO}, \ac{GA}, \ac{DE}, \ac{GWO}, \ac{WOA}, \ac{ABC}, \ac{CSA} e \ac{TLBO} --- na alocação de \ac{GD} com fator de potência unitário, e a dos três algoritmos de melhor desempenho com fator de potência variável, em múltiplas execuções independentes e com testes estatísticos não paramétricos, tomando como referência os valores obtidos por enumeração das barras candidatas;
+	\item Comparar o desempenho de oito meta-heurísticas --- \ac{PSO}, \ac{GA}, \ac{DE}, \ac{GWO}, \ac{WOA}, \ac{ABC}, \ac{CSA} e \ac{TLBO} --- na alocação de \ac{GD} com fator de potência unitário, e a dos três algoritmos de melhor desempenho com fator de potência variável, em múltiplas execuções independentes e com testes estatísticos não paramétricos, tomando como referência os valores obtidos por enumeração das barras candidatas;
 
 	\item Investigar a influência dos parâmetros dos algoritmos de melhor desempenho e validar o ajuste obtido em execuções independentes daquelas usadas para obtê-lo;
 
@@ -79,7 +79,7 @@ Para que o objetivo geral seja alcançado, são definidos os seguintes objetivos
 As principais contribuições deste trabalho são:
 \begin{itemize}
 	\item uma rotina aberta, em Python, de avaliação determinística da alocação de \ac{GD} sobre o modelo completo do \ac{OpenDSS}, com tratamento explícito do estado dos reguladores, \textit{cache} de soluções e controle do orçamento de avaliações;
-	\item a comparação de oito metaheurísticas com orçamento idêntico e em relação a valores de referência obtidos por enumeração, com medida da distância absoluta de cada algoritmo ao melhor valor conhecido;
+	\item a comparação de oito meta-heurísticas com orçamento idêntico e em relação a valores de referência obtidos por enumeração, com medida da distância absoluta de cada algoritmo ao melhor valor conhecido;
 	\item um protocolo de ajuste de parâmetros com separação entre sementes de ajuste e de teste, testes não paramétricos e intervalos de confiança, que mostrou o risco de adotar configurações escolhidas e avaliadas no mesmo conjunto de execuções;
 	\item a demonstração, com dados reais de carga (\ac{BDGD} da Neoenergia Coelba) e de geração fotovoltaica (PVGIS) do interior da Bahia, de que soluções otimizadas para o instante de carga nominal podem violar limites de tensão em outros momentos do dia, e de que a consideração de um cenário crítico na otimização elimina essa violação com pequeno aumento das perdas.
 \end{itemize}
