@@ -1,6 +1,6 @@
 # Artigos
 
-Referências bibliográficas do projeto (PDFs e anotações).
+Referências bibliográficas do projeto. Os PDFs dos artigos não são distribuídos neste repositório; as referências completas estão no texto do TCC (`latex/`).
 
 Organização sugerida:
 
